@@ -2,7 +2,7 @@
 
 [English](CONTRIBUTING.md)
 
-Guia da equipe (3 pessoas). Leia antes do primeiro commit. Branches, commits, issues e PRs são **sempre em inglês**; a conversa e os docs em português são livres.
+Guia da equipe (3 pessoas). Leia antes do primeiro commit. Padrões de versionamento, qualidade de código, infraestrutura e engenharia: [docs/pt-BR/engineering-standards.md](docs/pt-BR/engineering-standards.md). Branches, commits, issues e PRs são **sempre em inglês**; a conversa e os docs em português são livres.
 
 ## Visão geral
 

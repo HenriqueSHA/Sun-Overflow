@@ -8,6 +8,7 @@ Segue o fluxo padrão da skill `fluxo-de-projeto`, compactado para um hackathon 
 - Branch, commit, issue e PR em inglês, conforme `CONTRIBUTING.md`.
 
 ## Regras específicas deste projeto
+- Padrões de Git, versionamento, qualidade, infra e engenharia em `docs/*/engineering-standards.md`: seguir sempre e atualizar (pt e en) a cada mudança de padrão ou configuração do repositório.
 - Sempre que a ideia evoluir: atualizar os arquivos de `docs/` e republicar o one-pager (`docs/artifacts/ideia-one-pager.html` → https://claude.ai/artifact/Ai2HGBYvQjk4P9YnfxG2yX).
 - Entregas do dia: POC/demo funcionando + pitch (slides, animações, narração, vídeos do protótipo).
 - Custos e números de mercado nos docs são estimativas; conferir antes de ir para os slides.

@@ -2,7 +2,7 @@
 
 [Português](CONTRIBUTING.pt-BR.md)
 
-Team guide (3 people). Branches, commits, issues and PRs are **always in English**.
+Team guide (3 people). Versioning, code quality, infrastructure and engineering standards: [docs/en/engineering-standards.md](docs/en/engineering-standards.md). Branches, commits, issues and PRs are **always in English**.
 
 ## Overview
 

@@ -33,6 +33,8 @@ Sol → painel da casa → sensores IoT (geração e consumo)
 | [docs/pt-BR/01-brainstorm.md](docs/pt-BR/01-brainstorm.md) | Brainstorm completo por tema |
 | [docs/references/](docs/references/) | Fotos do quadro e material bruto |
 | [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md) | **Como trabalhamos no Git** (leitura obrigatória) |
+| [docs/pt-BR/engineering-standards.md](docs/pt-BR/engineering-standards.md) | **Padrões** de Git, versionamento, qualidade de código, infra e engenharia (leitura obrigatória) |
+| [docs/pt-BR/04-architecture.md](docs/pt-BR/04-architecture.md) | Arquitetura e fluxo on-chain |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de versões |
 
 ## Stack

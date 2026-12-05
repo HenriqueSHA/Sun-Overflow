@@ -32,6 +32,8 @@ Sun → home panel → IoT sensors (generation and consumption)
 | `docs/pt-BR/` and `docs/en/` | Vision, brainstorm, plan, architecture (same file names in both) |
 | [docs/references/](docs/references/) | Whiteboard photos and raw material |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | **Git workflow** (required reading) |
+| [docs/en/engineering-standards.md](docs/en/engineering-standards.md) | **Standards** for Git, versioning, code quality, infrastructure and engineering (required reading) |
+| [docs/en/04-architecture.md](docs/en/04-architecture.md) | Architecture and on-chain flow |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 
 ## Stack
