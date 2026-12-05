@@ -37,7 +37,7 @@ Geração e consumo das **casas participantes** (com painel e kit IoT), em tempo
 2. **Detectar**: o sistema identifica quando a geração passa o consumo e mede o excedente.
 3. **Registrar**: lotes de medições viram uma Merkle tree e o root de cada lote é gravado on-chain já na demo (fase 1).
 4. **Em paralelo, a partir do lote registrado**:
-   - **Validar créditos de carbono**: kWh limpo × fator de emissão do SIN = tCO₂e evitado → crédito de carbono (tokenizado na fase 2).
+   - **Validar créditos de carbono**: kWh limpo × fator de margem combinada do SIN (MCTI, do mês da medição) = tCO₂e evitado → crédito de carbono (tokenizado na fase 2).
    - **Redirecionar a energia**: o excedente vai para o banco de baterias do governo, que abastece serviços públicos (iluminação, semáforos, prédios).
 5. **Comercializar**: depois dos créditos validados, energia e créditos de carbono são comercializados.
 
@@ -57,6 +57,6 @@ POC/demo funcionando (IoT real → excedente → registro on-chain (Merkle root 
 - Banco de baterias físico.
 
 ## Pontos de atenção
-- A matriz brasileira já é limpa (fator do SIN ~0,04 tCO₂/MWh, conferir): receita só com carbono é pequena. O valor está em I-REC, comprovação para a prefeitura, agregação em escala e uso público da energia.
+- A matriz brasileira já é limpa (fator médio do SIN ~0,02–0,03 tCO₂/MWh em 2025; para créditos usamos a margem combinada do MCTI, que é maior, valores de 2026 a carregar): receita só com carbono é pequena. O valor está em I-REC, comprovação para a prefeitura, agregação em escala e uso público da energia.
 - LGPD: dados de consumo doméstico são pessoais.
 - Números de mercado e custos são estimativas; conferir antes dos slides.

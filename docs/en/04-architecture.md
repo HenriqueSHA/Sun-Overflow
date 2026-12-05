@@ -14,7 +14,7 @@ Change from the original vision: **anchoring the Merkle root on-chain is now par
 flowchart LR
   A[Measure<br/>IoT at the plant] --> B[Detect<br/>surplus]
   B --> C[Register on-chain<br/>batches + Merkle root]
-  C --> D[Validate carbon credits<br/>kWh × SIN factor = tCO2e]
+  C --> D[Validate carbon credits<br/>kWh × SIN combined margin = tCO2e]
   C --> E[Redirect the surplus<br/>to the government battery bank]
   E --> F[Public services<br/>lighting, traffic lights, buildings]
   D --> G[Trade<br/>energy and carbon credits]
@@ -46,7 +46,7 @@ flowchart LR
     BAT --> SIGN[Backend keypair<br/>signs the transaction]
   end
 
-  SIGN -->|"anchor_batch(root, device, period, Wh)"| SC[[Anchor program<br/>energy_registry<br/>Solana devnet]]
+  SIGN -->|"anchor_batch(root, device, period, mWh)"| SC[[Anchor program<br/>energy_registry<br/>Solana devnet]]
   SC -->|BatchAnchored event + tx signature| DB
 
   DB --> API[REST API]
@@ -94,8 +94,8 @@ sequenceDiagram
   M->>B: delivers reading
   B->>B: validates, stores raw bytes + SHA-256
   loop every N minutes
-    B->>B: builds batch Merkle tree, computes energyWh
-    B->>C: anchor_batch(device_id, root, start_ts, end_ts, energy_wh, count)
+    B->>B: builds batch Merkle tree, computes energy_mwh
+    B->>C: anchor_batch(device_id, root, start_ts, end_ts, energy_mwh, count)
     C-->>B: BatchAnchored event + tx signature
   end
   P->>B: requests batches, totals and a reading proof
@@ -106,9 +106,9 @@ sequenceDiagram
 
 1. **Measure**: the ESP32 publishes the reading to the broker.
 2. **Ingest**: the backend splits by `event` (`connected` updates device status; `telemetry` continues), validates schema and ranges (voltage, frequency, plausible timestamp) and stores **the exact bytes received** with their `SHA-256`. Hashing the raw payload avoids serialization mismatches when re-verifying.
-3. **Close the batch**: every N minutes (1 to 2 min in the demo), the backend builds the Merkle tree of the period's readings and computes `energyWh = (last energy_kwh − first energy_kwh) × 1000`, `readingCount`, `startTs` and `endTs`.
-4. **Anchor**: the backend calls the program's `anchor_batch` instruction. Only the summary goes on-chain; values as integers (Wh).
-5. **Convert**: carbon credits are **simulated** in the demo (`tCO₂e = MWh × Brazilian grid (SIN) emission factor`), computed off-chain and shown on the dashboard (phase 2: mint an SPL token per batch and burn on retirement).
+3. **Close the batch**: every N minutes (1 to 2 min in the demo), the backend builds the Merkle tree of the period's readings and computes `energy_mwh` (in **mWh**, integrating `power_w` over time, with the PZEM `energy_kwh` counter as a cross-check), `reading_count`, `start_ts` and `end_ts`.
+4. **Anchor**: the backend calls the program's `anchor_batch` instruction. Only the summary goes on-chain; values as integers (mWh).
+5. **Convert**: carbon credits are **simulated** in the demo (`tCO₂e = MWh × SIN combined margin factor for the batch month`), computed off-chain and shown on the dashboard (phase 2: mint an SPL token per batch and burn on retirement).
 6. **Audit**: on the dashboard, pick a reading; the backend generates the Merkle proof and the front end checks it against the root stored in the batch account on Solana.
 
 ## Solana program `energy_registry` (Rust + Anchor, minimal)
@@ -118,16 +118,16 @@ On Solana, state lives in **accounts**. We use PDAs (program-derived addresses) 
 | Account (PDA) | Seeds | Fields |
 |---|---|---|
 | `Registry` | `["registry"]` | `authority` (owner), `attestors: Vec<Pubkey>` (up to 5) |
-| `Device` | `["device", device_id]` | `device_id: [u8; 32]`, `last_end_ts: i64`, `batch_count: u64`, `total_wh: u64` |
-| `Batch` | `["batch", device, batch_count]` | `merkle_root: [u8; 32]`, `start_ts`, `end_ts`, `energy_wh: u64`, `reading_count: u32` |
+| `Device` | `["device", device_id]` | `registry`, `device_id: String` (≤ 32 bytes), `last_end_ts: i64`, `batch_count: u64`, `total_mwh: u64`, `total_readings: u64` |
+| `Batch` | `["batch", device, batch_count (u64 LE)]` | `device`, `index: u64`, `merkle_root: [u8; 32]`, `start_ts`, `end_ts`, `energy_mwh: u64`, `reading_count: u32`, `attestor`, `anchored_at` |
 
 | Instruction / event | Caller | What it does |
 |---|---|---|
 | `initialize()` | owner | Creates the `Registry` |
 | `set_attestor(pubkey, allowed)` | owner | Authorizes the backend keypair to anchor batches |
 | `register_device(device_id)` | owner | Creates the authorized sensor account |
-| `anchor_batch(merkle_root, start_ts, end_ts, energy_wh, reading_count)` | attestor | Creates the batch account; rejects a period starting before the device's `last_end_ts` (prevents double counting) and updates totals |
-| `event BatchAnchored { device, batch, merkle_root, start_ts, end_ts, energy_wh }` | — | Feeds the dashboard; the transaction shows on Solana Explorer (devnet) |
+| `anchor_batch(merkle_root, start_ts, end_ts, energy_mwh, reading_count)` | attestor | Creates the batch account; requires an authorized attestor, `end_ts > start_ts`, at least one reading, a non-zero root and `end_ts` at most 5 min in the future; rejects a period starting before the device's `last_end_ts` (prevents double counting) and updates totals |
+| `event BatchAnchored { device, batch, index, merkle_root, start_ts, end_ts, energy_mwh, reading_count }` | — | Feeds the dashboard; the transaction shows on Solana Explorer (devnet) |
 
 Cost: free on devnet (faucet SOL). On mainnet each transaction costs ~0.000005 SOL in fees and each batch account locks ~0.002 SOL of rent (refunded if the account is closed). At scale we can keep only the event or close old accounts.
 
@@ -149,8 +149,99 @@ Cost: free on devnet (faucet SOL). On mainnet each transaction costs ~0.000005 S
 - In the demo, the backend keypair attests the data; the ESP32 does not sign readings yet. Next step: the ESP32 signs with **Ed25519**, the same algorithm as Solana keys, verified through Solana's native Ed25519 program.
 - Carbon credits are **simulated** in the demo: a dashboard calculation, with no certification or token (tokenization in phase 2). The on-chain registry of measurements is real.
 
+## Avoided CO₂ calculation (decided on 2026-12-05)
+
+Carbon credits are simulated in the demo, but the calculation follows the methodology used for renewable energy projects (CDM): the Brazilian grid (SIN) **combined margin** factor published by MCTI.
+
+```
+EF_CM (tCO₂/MWh) = 0.75 × EF_OM (operating margin, monthly) + 0.25 × EF_BM (build margin, yearly)
+avoided tCO₂e    = batch energy (MWh) × EF_CM for the batch month
+```
+
+- **Why combined margin**: a credit measures what solar generation **avoided**. The plants displaced at the margin are thermal plants, not the grid average. The 75/25 weights are the CDM ones for solar and wind.
+- **Average (inventory) factor**: used only for a different metric, the city hall's own consumption (scope 2), if the dashboard shows it. In 2025 it was about 0.02 to 0.03 tCO₂/MWh.
+- **Right month**: each batch uses the factor for its `start_ts` month. A month not yet published uses the latest available one and is flagged as "provisional".
+- **Audit**: the batch stores in the database the factor used, its reference month and its source, so the number can be recomputed later.
+- **Values**: taken from the official MCTI spreadsheets (gov.br/mcti, SIN emission factors) and kept in `onchain/backend/emission_factors.csv` (`month,om_tco2_mwh,bm_tco2_mwh,status,source`, with `status` = `official` or `placeholder`). Today there is only one **placeholder** row (0.04, the old value); the 2026 values still need to be loaded.
+- **Updating**: edit the CSV and restart the backend. On startup it reloads the `emission_factors` table and recomputes batches with no factor or a provisional one; batches with an official factor stay as they are.
+
+## Implementation (`onchain/` folder, 2026-12-05)
+
+Anchor 0.32.1 workspace with the program in `onchain/programs/energy_registry/src/lib.rs` and Rust integration tests (`anchor-client`) in `onchain/tests/src/registry_flow.rs`.
+
+- Program ID (localnet): `2scb9PfK91g33FRQEBg4MFJUzkpKmTijdKegf3m9vzmb`. The program keypair lives in `onchain/target/deploy/` (not in Git); for the whole team to use the same ID, share that file outside the repository, or run `anchor keys sync` to generate your own.
+- The test covers: `initialize`, `set_attestor`, `register_device`, two consecutive batches, and rejection of an overlapping period, empty period, batch without readings, zero root, unauthorized signer and revoked attestor.
+
+Run (needs Rust, Solana CLI 3.x and Anchor 0.32):
+
+```bash
+cd onchain
+anchor build
+anchor test            # starts a temporary solana-test-validator, deploys and runs the tests
+```
+
+Persistent local node (for the backend to develop against):
+
+```bash
+solana-test-validator -r          # in a separate terminal; -r resets the ledger
+cd onchain && anchor deploy       # cluster = localnet in Anchor.toml
+```
+
+For devnet: `solana config set -u devnet`, `solana airdrop 2`, and set `cluster = "devnet"` in `Anchor.toml` (a `[programs.devnet]` section with the same ID).
+
+### Admin CLI (`registry-admin`)
+
+Sets up and inspects the program without hand-written transactions. Every command is idempotent (safe to rerun).
+
+```bash
+cd onchain
+cargo run -p registry-admin -- setup        # creates the registry, generates and funds the backend keypair, authorizes it and registers esp32-pzem004t-01
+cargo run -p registry-admin -- status       # registry, attestors, device totals and latest batches
+cargo run -p registry-admin -- demo-batch --energy-mwh 500   # anchors a fake batch (test the dashboard without the meter)
+```
+
+- The backend keypair lives at `~/.config/sun-overflow/backend.json` (outside the repository); the backend uses that file to sign `anchor_batch`.
+- Other commands: `init`, `set-attestor <pubkey> [--revoke]`, `register-device <id>`. Global options: `-u localnet|devnet|<url>` and `--wallet`.
+
+### Backend (`sun-backend`, `onchain/backend/`)
+
+One Rust binary covers the whole path: broker → database → Merkle → Solana → API. Tested end to end on 2026-12-05 with the simulator, the team broker (172.20.10.3) and the local validator: batches anchored and a Merkle proof checked against the root read from the on-chain account.
+
+| Part | File | What it does |
+|---|---|---|
+| Ingestor | `src/ingest.rs` | Subscribes to `pzem/dados` (`rumqttc`), validates `device_id` (1 to 32 bytes) and ranges (voltage, current, power, frequency, PF), stores the **exact bytes** and their `SHA-256` in SQLite. `connected` becomes an event; `telemetry` and `energy_reset` go into batches; out-of-range readings are `rejected` with a reason. If the `timestamp` is `unsynced` or more than 5 min away from the server clock, the receive time is used (`ts_source = server`). Re-subscribes on every reconnect. |
+| Batcher + Solana | `src/chain.rs` | Every `BATCH_SECS` (default 60 s), per device: builds the Merkle tree (`rs_merkle`, SHA-256) of pending readings, integrates `power_w` over time (trapezoid, gaps capped at 10 s) into `energy_mwh`, keeps the PZEM counter as a cross-check (skipping the negative jump of a reset) and calls `anchor_batch`. Readings are marked `batched` only after the transaction confirms; on failure the next round retries. A device not registered on-chain logs a warning with the command to register it. Runs on its own thread because the blocking `anchor-client` owns a Tokio runtime. |
+| API | `src/api.rs` | `axum` on port **8787** (permissive CORS; serves `backend/static/` at `/` once the dashboard exists). |
+| Simulator | `src/bin/simulator.rs` | Publishes JSON identical to the firmware's (default `esp32-sim-01`, every 2 s). Demo fallback without the meter. |
+
+Endpoints:
+
+| Route | Returns |
+|---|---|
+| `GET /api/summary` | Batches, anchored and pending readings, energy (mWh/kWh), avoided tCO₂e and kgCO₂e (summed batch by batch, each with its own month's combined-margin factor), latest loaded factor, number of batches with a provisional factor, cluster and program ID. Each batch in `/api/batches` includes `emission_factor` (month, value, provisional, source) and `avoided_kgco2e` |
+| `GET /api/devices` | Each device with its last reading, `online` (published in the last 15 s) and anchored totals |
+| `GET /api/readings?device=&limit=` | Latest readings (default 60), with raw payload and hash |
+| `GET /api/batches?device=&limit=` | Batches with root, PDA, signature and Solana Explorer link |
+| `GET /api/batches/{id}` | Batch + readings in leaf order |
+| `GET /api/readings/{id}/proof` | Merkle proof (hashes, bytes, index, leaf count) checked against the database root |
+| `GET /api/readings/{id}/verify` | Full audit: reads the root from the on-chain `Batch` account and checks the proof against it (`verified: true`) |
+
+Running the demo (one terminal per command, from `onchain/`):
+
+```bash
+solana-test-validator -r
+anchor deploy && cargo run -p registry-admin -- setup
+cargo run -p sun-backend
+```
+
+- Simulator (optional): `cargo run -p registry-admin -- register-device esp32-sim-01` once, then `cargo run -p sun-backend --bin simulator`.
+- Configuration via environment variable or flag: `MQTT_HOST` (default `172.20.10.3`), `MQTT_PORT`, `MQTT_TOPIC`, `DB_PATH` (default `data/sun.db`, ignored by Git), `CLUSTER` (`localnet`/`devnet`/URL), `BACKEND_KEY`, `BATCH_SECS`, `EMISSION_FACTORS_CSV` (default `backend/emission_factors.csv`), `API_ADDR`, `STATIC_DIR`.
+- `-r` on the validator wipes the ledger: after it, run `anchor deploy` and `setup` again and delete `data/sun.db` (its batches would no longer exist on-chain).
+- Known limitation: the energy between the last reading of one batch and the first of the next (~2 s) is not in any batch.
+
 ## Open questions
 1. Dashboard: front-end technology (TypeScript web app or Rust/WASM).
-2. Batch interval for the demo.
-3. Energy resolution: the PZEM `energy_kwh` counter steps by 1 Wh. At ~30 W, a 1 to 2 min batch holds 0 or 1 Wh. Options: 5 min batches, or store mWh by integrating `power_w` over time (with the PZEM counter as a cross-check).
-4. Surplus: one PZEM measures a single circuit. Decide whether this sensor is on generation or load, and whether the other side will be a second PZEM or a simulated value.
+2. ~~Batch interval for the demo~~ **Resolved (2026-12-05)**: 60 s by default (`BATCH_SECS`).
+3. ~~Energy resolution~~ **Resolved (2026-12-05)**: the program stores energy in **mWh** (`energy_mwh: u64`), so short batches don't round to zero. The backend integrates `power_w` over time and uses the PZEM `energy_kwh` counter (1 Wh steps) as a cross-check.
+4. Load the 2026 operating margin (monthly) and build margin (yearly) factors from the MCTI spreadsheets.
+5. Surplus: one PZEM measures a single circuit. Decide whether this sensor is on generation or load, and whether the other side will be a second PZEM or a simulated value.
