@@ -1,0 +1,48 @@
+# 00 — Visão: Sun Overflow
+
+> Hackathon FACS · Unifacs · 04/12/2026 · Tema: Smart City (subtema a divulgar)
+> Nome: **Sun Overflow**
+> Artifact (one-pager): https://claude.ai/artifact/Ai2HGBYvQjk4P9YnfxG2yX
+
+## Em uma frase
+Usar melhor cada kWh limpo da cidade e provar isso com dados confiáveis: a energia solar que sobra nos telhados é medida por IoT, registrada em blockchain e transformada em créditos de carbono rastreáveis, que a prefeitura usa para provar que a cidade gera energia limpa; o excedente físico abastece bancos de baterias da rede pública.
+
+## Pilares
+1. **Energia e eficiência (foco principal)**: o excedente deixa de ser invisível e desperdiçado; é armazenado e usado na iluminação pública. Eficiência também em detectar painel rendendo abaixo do esperado, orientar o uso no pico solar e aliviar a rede no horário de pico com as baterias.
+2. **Sustentabilidade (consequência)**: incentivo a mais telhados solares; energia limpa vira créditos de carbono e certificados de energia renovável (I-REC).
+3. **Confiança nos dados (diferencial)**: medição na fonte, registro on-chain e rastreabilidade tornam a prova de energia limpa auditável.
+
+## Dados gerados
+Geração e consumo das **casas participantes** (com painel e kit IoT), em tempo real. Não é o consumo da cidade inteira; é um mapa da geração distribuída que cresce com a adesão.
+
+## Problema
+- Casas com painel solar geram mais do que consomem em boa parte do dia, mas o excedente não vira prova nem ativo ambiental.
+- Prefeituras precisam comprovar redução de emissões e dependem de estimativas e autodeclaração.
+- O mercado de créditos de carbono sofre com desconfiança: dupla contagem, dados não auditáveis, pouca rastreabilidade.
+
+## Solução (fluxo)
+1. **Medir**: sensores IoT medem geração e consumo em tempo real (o kit da equipe já existe).
+2. **Detectar**: o sistema identifica quando a geração passa o consumo e mede o excedente.
+3. **Registrar**: lotes de medições assinados e gravados on-chain (Merkle root por lote).
+4. **Converter**: kWh limpo × fator de emissão do SIN = tCO₂e evitado → crédito tokenizado.
+5. **Usar**: a prefeitura comprova e compensa emissões; créditos e energia podem ser comercializados.
+6. **Armazenar**: excedente vai para bancos de baterias que alimentam a rede pública (iluminação).
+
+## Público
+- Moradores com painel solar (geradores).
+- Prefeitura (usuária principal dos créditos e dos dados; cliente B2G).
+- Empresas (compradoras de créditos para ESG).
+- População (beneficiada pela iluminação limpa e pelo portal de transparência).
+
+## Objetivo de hoje
+POC/demo funcionando (IoT real → excedente → registro on-chain → painel da prefeitura com créditos; marketplace e baterias simulados) + pitch de vendas com slides, animações, narração e vídeos do protótipo.
+
+## Fora do escopo (hoje)
+- Certificação oficial de créditos (I-REC ou padrão de carbono).
+- Venda P2P real de energia (depende de regulação da ANEEL).
+- Banco de baterias físico.
+
+## Pontos de atenção
+- A matriz brasileira já é limpa (fator do SIN ~0,04 tCO₂/MWh, conferir): receita só com carbono é pequena. O valor está em I-REC, comprovação para a prefeitura, agregação em escala e uso público da energia.
+- LGPD: dados de consumo doméstico são pessoais.
+- Números de mercado e custos são estimativas; conferir antes dos slides.

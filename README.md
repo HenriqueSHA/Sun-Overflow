@@ -1,0 +1,38 @@
+# Sun Overflow
+
+[Português](README.pt-BR.md)
+
+> FACS Hackathon · Unifacs · 2026-12-04 · Theme: **Smart City**
+
+**Make better use of every clean kWh in the city, and prove it with trustworthy data.**
+Surplus solar energy from rooftops is measured by IoT sensors, recorded on a blockchain and turned into traceable carbon credits, which the city government uses to prove it produces clean energy. The physical surplus feeds community battery banks that power public infrastructure such as street lighting.
+
+📄 Idea one-pager: [docs/artifacts/ideia-one-pager.html](docs/artifacts/ideia-one-pager.html)
+
+## Pillars
+1. **Energy and efficiency** (focus): surplus stored and used by the public grid; low-yield panel detection; peak shaving.
+2. **Sustainability**: clean energy becomes carbon credits and renewable energy certificates.
+3. **Trustworthy data** (differentiator): measured at the source, recorded on-chain, fully traceable.
+
+## How it works
+```
+Sun → home panel → IoT sensors (generation and consumption)
+  → surplus detected → on-chain record (auditable)
+  → carbon credit (tCO₂e) → city government and marketplace
+  → surplus energy → battery bank → street lighting
+```
+
+## Today's deliverables
+- POC/demo: real IoT → surplus detection → on-chain record → city dashboard with credits (marketplace and batteries simulated).
+- Sales pitch: slides, animations, narration and prototype videos.
+
+## Documentation
+| File | Content |
+|---|---|
+| `docs/pt-BR/` and `docs/en/` | Vision, brainstorm, plan, architecture (same file names in both) |
+| [docs/references/](docs/references/) | Whiteboard photos and raw material |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | **Git workflow** (required reading) |
+| [CHANGELOG.md](CHANGELOG.md) | Version history |
+
+## Stack
+To be decided (ESP32 + MQTT IoT, backend, Solidity contracts on a testnet, web dashboard).

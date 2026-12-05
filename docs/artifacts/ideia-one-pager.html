@@ -1,0 +1,166 @@
+<title>Sun Overflow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one-pager em coluna única, blocos por pergunta; diagrama de fluxo horizontal que empilha no celular */
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --fg:#1b2420; --muted:#5b6862; --line:#dde3dd;
+  --sun:#d98a00; --sun-soft:#fff3d6; --leaf:#1f7a4d; --leaf-soft:#e3f3ea; --warn:#b4432c; --warn-soft:#fbe9e4;
+  --display:"Sora",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121815; --surface:#1a221e; --fg:#e7ede9; --muted:#9aa8a1; --line:#2c3732;
+  --sun:#f2b33d; --sun-soft:#3a2e12; --leaf:#5cc98f; --leaf-soft:#173527; --warn:#ef8a72; --warn-soft:#3d1e17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121815; --surface:#1a221e; --fg:#e7ede9; --muted:#9aa8a1; --line:#2c3732;
+  --sun:#f2b33d; --sun-soft:#3a2e12; --leaf:#5cc98f; --leaf-soft:#173527; --warn:#ef8a72; --warn-soft:#3d1e17; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.9rem,4.5vw,2.8rem);font-weight:700}
+h2{font-size:1.35rem;font-weight:600;display:flex;align-items:baseline;gap:10px}
+h3{font-size:1.02rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.2rem;max-width:62ch;color:var(--fg)}
+.lede strong{color:var(--sun)}
+section{display:flex;flex-direction:column;gap:16px}
+.text{max-width:68ch;color:var(--fg)}
+ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.step{flex:1 1 140px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.step .n{font-family:var(--mono);font-size:.75rem;color:var(--sun)}
+.step b{font-family:var(--display);font-size:.95rem}
+.step span{font-size:.86rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card p,.card li{font-size:.93rem}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--sun-soft);color:var(--sun);align-self:flex-start}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:620px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:none}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.total td{font-weight:600;background:var(--sun-soft)}
+.note{font-size:.86rem;color:var(--muted);max-width:72ch}
+.alert{border-left:3px solid var(--warn);background:var(--warn-soft);padding:12px 16px;border-radius:0 8px 8px 0;font-size:.93rem;max-width:80ch}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pm div{border-radius:6px;padding:10px 12px;font-size:.88rem;min-width:0}
+.pm .plus{background:var(--leaf-soft)}
+.pm .minus{background:var(--warn-soft)}
+.pm h4{margin:0 0 4px;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+.pm .plus h4{color:var(--leaf)} .pm .minus h4{color:var(--warn)}
+.pm ul{padding-left:1em;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 10px}
+footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:520px){.pm{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <p class="eyebrow">Hackathon FACS · Unifacs · Smart City</p>
+    <h1>Sun Overflow</h1>
+    <p class="lede">A energia solar que <strong>sobra nos telhados</strong> da cidade é medida por IoT, registrada em blockchain e transformada em <strong>créditos de carbono rastreáveis</strong>, que a prefeitura usa para provar que a cidade gera energia limpa. O excedente físico ainda abastece bancos de baterias da rede pública.</p>
+  </header>
+
+  <section>
+    <h2>Pilares</h2>
+    <div class="grid">
+      <div class="card"><span class="tag">foco principal</span><h3>Energia e eficiência</h3><p>O excedente deixa de ser invisível e desperdiçado: é armazenado e usado na iluminação pública. O sistema também detecta painel rendendo abaixo do esperado, orienta o uso no pico solar e alivia a rede no horário de pico com as baterias.</p></div>
+      <div class="card"><span class="tag">consequência</span><h3>Sustentabilidade</h3><p>Incentiva mais telhados solares e transforma energia limpa em créditos de carbono e certificados de energia renovável.</p></div>
+      <div class="card"><span class="tag">diferencial</span><h3>Confiança nos dados</h3><p>Medição na fonte, registro on-chain e rastreabilidade tornam a prova de energia limpa auditável pela prefeitura e por qualquer cidadão.</p></div>
+    </div>
+    <p class="note">Dados gerados: geração e consumo das casas participantes (com painel e kit IoT), em tempo real. É um mapa da geração distribuída da cidade, que cresce com a adesão; não é o consumo da cidade inteira.</p>
+  </section>
+
+  <section>
+    <h2>O problema</h2>
+    <ul class="text">
+      <li>Casas com painel solar geram mais do que consomem em boa parte do dia, mas esse excedente <b>não vira prova nem ativo ambiental</b> para ninguém.</li>
+      <li>Prefeituras precisam <b>comprovar</b> redução de emissões (metas climáticas, ESG, captação de recursos verdes) e hoje dependem de estimativas e autodeclaração.</li>
+      <li>O mercado de créditos de carbono sofre com <b>desconfiança</b>: dupla contagem, dados que ninguém consegue auditar e falta de rastreabilidade.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>A solução</h2>
+    <div class="flow">
+      <div class="step"><span class="n">1 · medir</span><b>IoT na casa</b><span>Sensores medem geração e consumo em tempo real</span></div>
+      <div class="step"><span class="n">2 · detectar</span><b>Excedente</b><span>Sistema identifica quando a geração passa o consumo</span></div>
+      <div class="step"><span class="n">3 · registrar</span><b>On-chain</b><span>Lotes assinados e gravados na blockchain, auditáveis</span></div>
+      <div class="step"><span class="n">4 · converter</span><b>Crédito de carbono</b><span>kWh limpo × fator de emissão = tCO₂e evitado</span></div>
+      <div class="step"><span class="n">5 · usar</span><b>Prefeitura e mercado</b><span>Comprovação, compensação e comércio de créditos</span></div>
+      <div class="step"><span class="n">6 · armazenar</span><b>Banco de baterias</b><span>Excedente alimenta a rede pública, como a iluminação</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Quem ganha</h2>
+    <div class="grid">
+      <div class="card"><span class="tag">morador</span><p>Excedente vira benefício (renda, desconto em IPTU verde) e ele vê o próprio impacto em CO₂.</p></div>
+      <div class="card"><span class="tag">prefeitura</span><p>Prova verificável de energia limpa, créditos para compensar emissões, dados para política pública e acesso a financiamento verde.</p></div>
+      <div class="card"><span class="tag">empresas</span><p>Compram créditos de origem local e rastreável para metas ESG.</p></div>
+      <div class="card"><span class="tag">cidade</span><p>Iluminação e serviços públicos abastecidos por energia limpa armazenada e mais resiliência em quedas de energia.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tecnologias</h2>
+    <div class="grid">
+      <div class="card"><h3>Dispositivo IoT</h3><div class="chips"><span class="chip">ESP32</span><span class="chip">sensor de corrente (SCT-013 / PZEM-004T)</span><span class="chip">MQTT</span><span class="chip">assinatura por dispositivo</span></div></div>
+      <div class="card"><h3>Backend e dados</h3><div class="chips"><span class="chip">Node.js ou Python</span><span class="chip">PostgreSQL + TimescaleDB</span><span class="chip">broker MQTT</span><span class="chip">API de clima (antifraude)</span></div></div>
+      <div class="card"><h3>Blockchain</h3><div class="chips"><span class="chip">Solidity</span><span class="chip">ERC-1155 (créditos)</span><span class="chip">Merkle root por lote</span><span class="chip">Polygon Amoy (testnet)</span></div></div>
+      <div class="card"><h3>Interface</h3><div class="chips"><span class="chip">Next.js / React</span><span class="chip">mapa da cidade (Leaflet)</span><span class="chip">gráficos em tempo real</span><span class="chip">explorer da transação</span></div></div>
+    </div>
+    <p class="note">Stack sugerida, ainda a confirmar com o hardware e as linguagens que a equipe domina.</p>
+  </section>
+
+  <section>
+    <h2>Custo médio da operação</h2>
+    <p class="text">Cenário de piloto: <b>1.000 casas</b> e <b>1 banco de baterias</b> comunitário. Valores estimados em reais, ordem de grandeza para o pitch.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Item</th><th>Tipo</th><th>Estimativa</th><th>Observação</th></tr></thead>
+        <tbody>
+          <tr><td>Kit IoT por casa</td><td>investimento</td><td class="num">R$ 200–400 / casa</td><td>Protótipo ESP32 + sensores. Medidor certificado em escala: R$ 400–800.</td></tr>
+          <tr><td>Kits do piloto (1.000 casas)</td><td>investimento</td><td class="num">R$ 200–400 mil</td><td>Pode ser subsidiado pela prefeitura ou em comodato.</td></tr>
+          <tr><td>Banco de baterias (50 kWh, LiFePO₄)</td><td>investimento</td><td class="num">R$ 125–200 mil</td><td>~R$ 2.500–4.000 por kWh instalado. Baterias de segunda vida reduzem o custo.</td></tr>
+          <tr><td>Nuvem (API, banco, MQTT)</td><td>mensal</td><td class="num">R$ 300–800</td><td>Suficiente para milhares de dispositivos.</td></tr>
+          <tr><td>Transações na blockchain</td><td>mensal</td><td class="num">&lt; R$ 50</td><td>Um registro por lote (Merkle root), não por leitura.</td></tr>
+          <tr><td>Manutenção e suporte de campo</td><td>mensal</td><td class="num">R$ 3–6 mil</td><td>Troca de sensores, visitas técnicas, atendimento.</td></tr>
+          <tr><td>Certificação dos créditos</td><td>por lote</td><td class="num">a definir</td><td>Taxa de certificadora (I-REC ou padrão de carbono). Varia por volume.</td></tr>
+          <tr class="total"><td>Operação mensal (sem equipe)</td><td>mensal</td><td class="num">~R$ 3,5–7 mil</td><td>Investimento inicial do piloto: ~R$ 325–600 mil.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="alert"><b>Ponto de atenção para o pitch.</b> A matriz elétrica brasileira já é muito limpa (fator de emissão do SIN em torno de 0,04 tCO₂/MWh). Com 1.000 casas exportando ~150 kWh/mês cada, o piloto evita algo como 70–90 tCO₂e por ano. A receita só com crédito de carbono é pequena. O valor está em <b>certificados de energia renovável (I-REC)</b>, na <b>transparência e comprovação</b> para a prefeitura, no <b>agrupamento em escala</b> e na energia armazenada para uso público. Vale montar o discurso em cima disso.</div>
+  </section>
+
+  <section>
+    <h2>Quem é afetado: ônus e bônus</h2>
+    <div class="grid">
+      <div class="card"><h3>Morador com painel solar</h3><div class="pm">
+        <div class="plus"><h4>Bônus</h4><ul><li>Benefício pelo excedente</li><li>Vê seu impacto ambiental</li><li>Alertas de painel com baixo rendimento</li></ul></div>
+        <div class="minus"><h4>Ônus</h4><ul><li>Instalar o kit em casa</li><li>Compartilhar dados de consumo (LGPD)</li></ul></div></div></div>
+      <div class="card"><h3>Prefeitura</h3><div class="pm">
+        <div class="plus"><h4>Bônus</h4><ul><li>Prova auditável de energia limpa</li><li>Créditos para compensar emissões</li><li>Imagem de cidade inteligente</li></ul></div>
+        <div class="minus"><h4>Ônus</h4><ul><li>Investimento no piloto e nas baterias</li><li>Contrato e governança dos dados</li></ul></div></div></div>
+      <div class="card"><h3>Distribuidora de energia</h3><div class="pm">
+        <div class="plus"><h4>Bônus</h4><ul><li>Dados de geração distribuída em tempo real</li><li>Baterias aliviam o pico da rede</li></ul></div>
+        <div class="minus"><h4>Ônus</h4><ul><li>Precisa autorizar a conexão das baterias</li><li>Ajustes regulatórios (ANEEL)</li></ul></div></div></div>
+      <div class="card"><h3>Empresas compradoras</h3><div class="pm">
+        <div class="plus"><h4>Bônus</h4><ul><li>Créditos locais e rastreáveis</li><li>Relatório ESG mais confiável</li></ul></div>
+        <div class="minus"><h4>Ônus</h4><ul><li>Volume pequeno no início</li><li>Exigem certificação reconhecida</li></ul></div></div></div>
+      <div class="card"><h3>População em geral</h3><div class="pm">
+        <div class="plus"><h4>Bônus</h4><ul><li>Ruas iluminadas com energia limpa</li><li>Portal público para auditar os créditos</li></ul></div>
+        <div class="minus"><h4>Ônus</h4><ul><li>Dinheiro público no projeto precisa de retorno claro</li></ul></div></div></div>
+      <div class="card"><h3>Meio ambiente</h3><div class="pm">
+        <div class="plus"><h4>Bônus</h4><ul><li>Incentivo a mais telhados solares</li><li>Fim da dupla contagem de créditos</li></ul></div>
+        <div class="minus"><h4>Ônus</h4><ul><li>Descarte de baterias e sensores ao fim da vida útil</li></ul></div></div></div>
+    </div>
+  </section>
+
+  <footer>Documento de trabalho da equipe para o hackathon de 04/12/2026. Custos são estimativas de ordem de grandeza e devem ser conferidos antes de entrar nos slides.</footer>
+</div>
