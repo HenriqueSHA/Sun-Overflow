@@ -14,7 +14,9 @@ Segue o fluxo padrão da skill `fluxo-de-projeto`, compactado para um hackathon 
 - Custos e números de mercado nos docs são estimativas; conferir antes de ir para os slides.
 
 ## Stack e comandos
-Rust + Solana (ADR-0001): programa on-chain em Rust/Anchor na Solana devnet; backend Rust (rumqttc, rs_merkle, anchor-client, rusqlite); Mosquitto; SQLite. Painel a definir. Comandos de build e teste entram quando o código existir.
+Rust + Solana (ADR-0001): programa on-chain em Rust/Anchor na Solana devnet; backend Rust (rumqttc, rs_merkle, anchor-client, rusqlite); Mosquitto; SQLite. Painel a definir.
+- Programa on-chain: `cd onchain && anchor build` / `anchor test` (sobe validador local temporário). Nó local persistente: `solana-test-validator -r` + `anchor deploy` + `cargo run -p registry-admin -- setup` (depois `status` / `demo-batch`). Energia em mWh.
+- Backend: `cargo run -p sun-backend` (MQTT do broker 172.20.10.3 → SQLite → lotes Merkle on-chain → API em :8787). Simulador: `cargo run -p sun-backend --bin simulator`. Painel ainda não existe (prioridade baixa).
 
 ## Onde está cada coisa
 - Visão e brainstorm: `docs/pt-BR/00-vision.md`, `docs/pt-BR/01-brainstorm.md`
