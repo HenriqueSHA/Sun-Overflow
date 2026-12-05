@@ -1,7 +1,7 @@
 [workspace]
 members = [
     "programs/*"
-, "tests", "cli"]
+, "tests", "cli", "backend"]
 resolver = "2"
 
 [profile.release]
