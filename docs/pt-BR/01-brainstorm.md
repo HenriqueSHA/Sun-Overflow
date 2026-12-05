@@ -20,13 +20,13 @@ Referências: `docs/references/quadro-ideia-energia-solar.jpg` (ideia escolhida)
 ## 3. Registro on-chain e rastreabilidade
 - Grava resumo por período (hash, kWh, ID do dispositivo, timestamp), não cada leitura.
 - Merkle root por lote; qualquer leitura é provável depois.
-- Rede: testnet (Polygon Amoy / Sepolia / Base Sepolia); no pitch, citar Drex como caminho com o governo.
+- Rede: Solana devnet (decidido, ADR-0001); no pitch, citar o Drex como caminho com o governo.
 - Cada crédito tem histórico completo (casa → sensor → medição → hash), com QR code.
 - Crédito usado é aposentado (burn): sem dupla contagem.
 
 ## 4. Créditos de carbono
 - kWh × fator de emissão do SIN (MCTI) = tCO₂e evitado.
-- Token ERC-1155 ou ERC-20 por lote, com metadados de origem.
+- Token SPL (Token-2022) por lote, com metadados de origem.
 - Alternativa realista: I-REC (certificado de energia renovável), melhor para geração distribuída.
 - Ciclo: medido → verificado → emitido → negociado → aposentado.
 - Agregação de milhares de casas num lote certificável (pulo do gato do modelo).
