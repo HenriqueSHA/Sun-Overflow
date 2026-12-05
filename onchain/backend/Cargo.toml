@@ -14,6 +14,10 @@ path = "src/main.rs"
 name = "simulator"
 path = "src/bin/simulator.rs"
 
+[[bin]]
+name = "mqtt-tap"
+path = "src/bin/mqtt_tap.rs"
+
 [dependencies]
 anchor-client = "0.32.1"
 energy_registry = { path = "../programs/energy_registry" }

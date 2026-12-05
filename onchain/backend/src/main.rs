@@ -24,7 +24,7 @@ use tower_http::{cors::CorsLayer, services::ServeDir};
 #[derive(Parser, Clone)]
 #[command(name = "sun-backend", about = "Sun Overflow backend: MQTT ingest, Merkle batching, Solana anchoring, API")]
 pub struct Config {
-    #[arg(long, env = "MQTT_HOST", default_value = "172.20.10.3")]
+    #[arg(long, env = "MQTT_HOST", default_value = "127.0.0.1")]
     pub mqtt_host: String,
     #[arg(long, env = "MQTT_PORT", default_value_t = 1883)]
     pub mqtt_port: u16,

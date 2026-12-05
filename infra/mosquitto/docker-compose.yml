@@ -1,0 +1,11 @@
+# MQTT broker for the demo: ESP32 -> this laptop:1883 -> sun-backend.
+#   docker compose -f infra/mosquitto/docker-compose.yml up -d
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: sun-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro

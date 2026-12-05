@@ -12,7 +12,7 @@ use serde_json::json;
 #[derive(Parser)]
 #[command(about = "Fake PZEM-004T meter publishing to MQTT")]
 struct Args {
-    #[arg(long, env = "MQTT_HOST", default_value = "172.20.10.3")]
+    #[arg(long, env = "MQTT_HOST", default_value = "127.0.0.1")]
     host: String,
     #[arg(long, env = "MQTT_PORT", default_value_t = 1883)]
     port: u16,
