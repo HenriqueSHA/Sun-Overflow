@@ -14,9 +14,11 @@ Segue o fluxo padrão da skill `fluxo-de-projeto`, compactado para um hackathon 
 - Custos e números de mercado nos docs são estimativas; conferir antes de ir para os slides.
 
 ## Stack e comandos
-Rust + Solana (ADR-0001): programa on-chain em Rust/Anchor na Solana devnet; backend Rust (rumqttc, rs_merkle, anchor-client, rusqlite); Mosquitto; SQLite. Painel a definir.
-- Programa on-chain: `cd onchain && anchor build` / `anchor test` (sobe validador local temporário). Nó local persistente: `solana-test-validator -r` + `anchor deploy` + `cargo run -p registry-admin -- setup` (depois `status` / `demo-batch`). Energia em mWh.
-- Backend: `cargo run -p sun-backend` (MQTT do broker 172.20.10.3 → SQLite → lotes Merkle on-chain → API em :8787). Simulador: `cargo run -p sun-backend --bin simulator`. Painel ainda não existe (prioridade baixa).
+Rust + Solana (ADR-0001): programa on-chain em Rust/Anchor num **nó Solana local** (`solana-test-validator` neste notebook; devnet descartada em 05/12/2026 por falta de SOL no faucet); backend Rust (rumqttc, rs_merkle, anchor-client, rusqlite); Mosquitto; SQLite. Painel a definir.
+- Programa on-chain: `cd onchain && anchor build` / `anchor test` (sobe validador local temporário). Nó local persistente: `solana-test-validator` (sem `-r`, para manter os lotes; `-r` zera o ledger) + `anchor deploy` + `cargo run -p registry-admin -- setup` (depois `status` / `demo-batch`). Energia em mWh.
+- Backend: `cargo run -p sun-backend` (MQTT do broker local 127.0.0.1:1883 → SQLite → lotes Merkle on-chain → API em :8787). Simulador: `cargo run -p sun-backend --bin simulator`. Painel ainda não existe (prioridade baixa).
+
+- Broker: Mosquitto em Docker neste notebook (IP no hotspot 172.20.10.2, porta 1883): `docker compose -f infra/mosquitto/docker-compose.yml up -d`. A ESP publica direto aqui (`MQTT_BROKER = "172.20.10.2"`). Monitor bruto: `cargo run -p sun-backend --bin mqtt-tap`.
 
 ## Onde está cada coisa
 - Visão e brainstorm: `docs/pt-BR/00-vision.md`, `docs/pt-BR/01-brainstorm.md`

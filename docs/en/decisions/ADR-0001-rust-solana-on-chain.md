@@ -21,3 +21,7 @@ Option 2, chosen by the team: the program (smart contract) and the whole on-chai
 - Ed25519 signing on the ESP32 becomes natural later (same algorithm as Solana keys).
 - Phase 2: credits as SPL Token-2022 (mint per batch, burn on retirement) instead of ERC-1155.
 - Steeper learning curve than Solidity; Rust, Solana CLI and Anchor must be installed on the team's machines.
+
+## Update (2026-12-05)
+
+The demo runs on a **local Solana node** (`solana-test-validator`), not devnet. The devnet faucet blocked the airdrop (per-IP rate limit) and deploying the program (261 KB) needs ~4 SOL. The program, accounts and transactions are the same; the backend and `registry-admin` accept `-u devnet` / `CLUSTER=devnet` if the team gets SOL later.

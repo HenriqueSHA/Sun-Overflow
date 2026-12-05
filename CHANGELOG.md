@@ -5,7 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ## [Unreleased]
 
+### Changed
+- The demo runs on a local Solana node (`solana-test-validator`) instead of devnet.
+
 ### Added
+- Local Mosquitto broker in Docker (`infra/mosquitto/`), and `mqtt-tap` to watch raw MQTT traffic.
+- Live readings and batches monitor (`onchain/scripts/watch-readings.py`).
 - Backend `sun-backend` (`onchain/backend`): MQTT ingestor for `pzem/dados`, SQLite storage of raw payloads and SHA-256 leaves, Merkle batches anchored with `anchor_batch`, and REST API with on-chain proof verification.
 - Avoided CO₂ uses the MCTI combined-margin factor (0.75 operating + 0.25 build margin) of each batch's month, loaded from `onchain/backend/emission_factors.csv`; each batch stores the factor it used and provisional factors are recomputed on restart. Replaces the fixed `EMISSION_FACTOR`.
 - Meter simulator (`sun-backend --bin simulator`) publishing firmware-shaped readings.

@@ -4,7 +4,7 @@
 > Portuguese version: [`docs/pt-BR/04-architecture.md`](../pt-BR/04-architecture.md)
 
 ## Summary
-The ESP32 reads the PZEM-004T and publishes readings as JSON over MQTT. The backend stores each reading with its hash, closes periodic batches into a Merkle tree and writes only each batch's **Merkle root** to a **Rust/Anchor program (smart contract) on Solana devnet**. The city hall dashboard shows energy, tCO₂e and batches, and anyone can verify that a reading belongs to a batch anchored on-chain.
+The ESP32 reads the PZEM-004T and publishes readings as JSON over MQTT. The backend stores each reading with its hash, closes periodic batches into a Merkle tree and writes only each batch's **Merkle root** to a **Rust/Anchor program (smart contract) on Solana**, running on a **local node** (`solana-test-validator`) on the team's laptop. The city hall dashboard shows energy, tCO₂e and batches, and anyone can verify that a reading belongs to a batch anchored on-chain.
 
 Change from the original vision: **anchoring the Merkle root on-chain is now part of the demo**. Credit tokens (SPL Token-2022), marketplace and batteries remain in phase 2.
 
@@ -37,7 +37,7 @@ flowchart LR
     PZEM[PZEM-004T<br/>V, A, W, kWh, Hz, PF] -->|UART| ESP[ESP32<br/>esp32-pzem004t-01]
   end
 
-  ESP -->|"MQTT · JSON<br/>Wi-Fi · NTP"| BROKER[(Mosquitto broker<br/>172.20.10.3:1883)]
+  ESP -->|"MQTT · JSON<br/>Wi-Fi · NTP"| BROKER[(Mosquitto broker (Docker)<br/>demo laptop :1883)]
 
   subgraph Backend["Backend (team laptop)"]
     BROKER --> ING[Ingestor<br/>validates + stores raw payload<br/>+ SHA-256 hash]
@@ -46,7 +46,7 @@ flowchart LR
     BAT --> SIGN[Backend keypair<br/>signs the transaction]
   end
 
-  SIGN -->|"anchor_batch(root, device, period, mWh)"| SC[[Anchor program<br/>energy_registry<br/>Solana devnet]]
+  SIGN -->|"anchor_batch(root, device, period, mWh)"| SC[[Anchor program<br/>energy_registry<br/>local Solana node]]
   SC -->|BatchAnchored event + tx signature| DB
 
   DB --> API[REST API]
@@ -87,7 +87,7 @@ sequenceDiagram
   participant E as ESP32 + PZEM
   participant M as MQTT broker
   participant B as Backend
-  participant C as energy_registry (Solana devnet)
+  participant C as energy_registry (local Solana node)
   participant P as Dashboard
 
   E->>M: publishes reading (JSON)
@@ -136,7 +136,7 @@ Cost: free on devnet (faucet SOL). On mainnet each transaction costs ~0.000005 S
 | Part | Choice | Why |
 |---|---|---|
 | On-chain program | Rust + **Anchor** | Solana's standard framework: accounts, validation and generated IDL |
-| Network | **Solana devnet** | Free (`solana airdrop`), ~0.4 s confirmation, good explorer |
+| Network | **Local Solana node** (`solana-test-validator`) | Same Solana runtime, no faucet or internet needed. Devnet was dropped on 2026-12-05: the faucet blocked the airdrop (per-IP rate limit) and the deploy needs ~4 SOL. The code already accepts `CLUSTER=devnet` if that changes |
 | Hash and Merkle | SHA-256 + `rs_merkle` | SHA-256 is native on Solana and in Rust |
 | Backend | Rust: `rumqttc` (MQTT) + `rs_merkle` + `anchor-client` + `rusqlite` | One language from broker to blockchain, reuses the program types |
 | Broker | Mosquitto on the laptop | Already used by the ESP32 |
@@ -235,9 +235,19 @@ cargo run -p sun-backend
 ```
 
 - Simulator (optional): `cargo run -p registry-admin -- register-device esp32-sim-01` once, then `cargo run -p sun-backend --bin simulator`.
-- Configuration via environment variable or flag: `MQTT_HOST` (default `172.20.10.3`), `MQTT_PORT`, `MQTT_TOPIC`, `DB_PATH` (default `data/sun.db`, ignored by Git), `CLUSTER` (`localnet`/`devnet`/URL), `BACKEND_KEY`, `BATCH_SECS`, `EMISSION_FACTORS_CSV` (default `backend/emission_factors.csv`), `API_ADDR`, `STATIC_DIR`.
+- Configuration via environment variable or flag: `MQTT_HOST` (default `127.0.0.1`), `MQTT_PORT`, `MQTT_TOPIC`, `DB_PATH` (default `data/sun.db`, ignored by Git), `CLUSTER` (`localnet`/`devnet`/URL), `BACKEND_KEY`, `BATCH_SECS`, `EMISSION_FACTORS_CSV` (default `backend/emission_factors.csv`), `API_ADDR`, `STATIC_DIR`.
 - `-r` on the validator wipes the ledger: after it, run `anchor deploy` and `setup` again and delete `data/sun.db` (its batches would no longer exist on-chain).
 - Known limitation: the energy between the last reading of one batch and the first of the next (~2 s) is not in any batch.
+
+### Local broker (Mosquitto in Docker, 2026-12-05)
+
+To cut the number of laptops at the presentation, the broker runs on the same laptop as the backend and the local node.
+
+- Start: `docker compose -f infra/mosquitto/docker-compose.yml up -d` (restarts with Docker). Config in `infra/mosquitto/mosquitto.conf`: `listener 1883 0.0.0.0` and `allow_anonymous true` (demo LAN only).
+- Address for the ESP: **the laptop's IP on the hotspot (172.20.10.2 today), port 1883**. The iPhone hotspot may change the IP; check with `ip -4 addr show wlp0s20f3` before flashing the ESP.
+- Firmware: `MQTT_BROKER = "172.20.10.2"` (ESP flashed on 2026-12-05). During the switch a temporary bridge pulled `pzem/dados` from the old broker (172.20.10.3); it has been removed. If the IP changes, the same trick works with a `connection` + `topic pzem/dados in 0` block in `mosquitto.conf`.
+- The backend, the simulator and `mqtt-tap` default to `127.0.0.1:1883`. `mqtt-tap` prints the raw topic traffic, without going through the backend.
+- Broker logs: `docker logs -f sun-mosquitto` (shows every client that connects, including the ESP).
 
 ## Open questions
 1. Dashboard: front-end technology (TypeScript web app or Rust/WASM).
