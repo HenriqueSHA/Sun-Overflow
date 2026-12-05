@@ -1,0 +1,15 @@
+[package]
+name = "registry-admin"
+version = "0.1.0"
+description = "Admin CLI for the energy_registry program (setup, status, demo batches)"
+edition = "2021"
+rust-version = "1.89.0"
+
+[[bin]]
+name = "registry-admin"
+path = "src/main.rs"
+
+[dependencies]
+anchor-client = "0.32.1"
+energy_registry = { path = "../programs/energy_registry" }
+clap = { version = "4", features = ["derive", "env"] }
