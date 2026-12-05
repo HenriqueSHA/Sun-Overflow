@@ -16,7 +16,7 @@ A prefeitura implanta uma **política de carbono zero**: toda a energia que ela 
 - Efeito social: renda e energia para as comunidades que hospedam as usinas.
 
 ## Roadmap
-- **Fase 1 (MVP / demo)**: monitoramento IoT da geração e do excedente, registro auditável e rastreável das medições, painel da prefeitura com o consumo dos prédios e da frota coberto por energia limpa e os créditos de carbono gerados.
+- **Fase 1 (MVP / demo)**: monitoramento IoT da geração e do excedente, registro on-chain das medições (Merkle root de cada lote numa testnet; ver `04-architecture.md`), painel da prefeitura com o consumo dos prédios e da frota coberto por energia limpa e os créditos de carbono gerados.
 - **Fase 2**: tokens de crédito de carbono em blockchain e contratos inteligentes (emissão, comércio e aposentadoria dos créditos), marketplace e bancos de baterias.
 
 ## Pilares
@@ -35,10 +35,11 @@ Geração e consumo das **casas participantes** (com painel e kit IoT), em tempo
 ## Solução (fluxo)
 1. **Medir**: sensores IoT medem geração e consumo em tempo real (o kit da equipe já existe).
 2. **Detectar**: o sistema identifica quando a geração passa o consumo e mede o excedente.
-3. **Registrar**: lotes de medições assinados e guardados num registro auditável (fase 1); na fase 2, gravados on-chain (Merkle root por lote).
-4. **Converter**: kWh limpo × fator de emissão do SIN = tCO₂e evitado → crédito de carbono (tokenizado na fase 2).
-5. **Usar**: a prefeitura comprova e compensa emissões; créditos e energia podem ser comercializados.
-6. **Armazenar**: excedente vai para bancos de baterias que alimentam a rede pública (iluminação).
+3. **Registrar**: lotes de medições viram uma Merkle tree e o root de cada lote é gravado on-chain já na demo (fase 1).
+4. **Em paralelo, a partir do lote registrado**:
+   - **Validar créditos de carbono**: kWh limpo × fator de emissão do SIN = tCO₂e evitado → crédito de carbono (tokenizado na fase 2).
+   - **Redirecionar a energia**: o excedente vai para o banco de baterias do governo, que abastece serviços públicos (iluminação, semáforos, prédios).
+5. **Comercializar**: depois dos créditos validados, energia e créditos de carbono são comercializados.
 
 ## Público
 - Moradores com painel solar (geradores).
@@ -47,11 +48,11 @@ Geração e consumo das **casas participantes** (com painel e kit IoT), em tempo
 - População (beneficiada pela iluminação limpa e pelo portal de transparência).
 
 ## Objetivo de hoje
-POC/demo funcionando (IoT real → excedente → registro auditável → painel da prefeitura com consumo coberto por energia limpa e créditos; blockchain, marketplace e baterias como fase 2) + pitch de vendas com slides, animações, narração e vídeos do protótipo.
+POC/demo funcionando (IoT real → excedente → registro on-chain (Merkle root por lote) → painel da prefeitura com consumo coberto por energia limpa e créditos; blockchain, marketplace e baterias como fase 2) + pitch de vendas com slides, animações, narração e vídeos do protótipo.
 
 ## Fora do escopo (hoje)
-- Tokens em blockchain e contratos inteligentes (fase 2; na demo podem aparecer como visão de futuro).
-- Certificação oficial de créditos (I-REC ou padrão de carbono).
+- Tokens de crédito em blockchain e contratos de emissão, comércio e aposentadoria (fase 2; na demo, só o contrato de registro dos lotes).
+- Certificação oficial de créditos (I-REC ou padrão de carbono). Na demo, os créditos de carbono são simulados a partir das medições; o registro on-chain é real.
 - Venda P2P real de energia (depende de regulação da ANEEL).
 - Banco de baterias físico.
 
