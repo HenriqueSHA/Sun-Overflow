@@ -17,13 +17,13 @@ A energia solar que sobra nos telhados é medida por IoT, registrada em blockcha
 ## Como funciona
 ```
 Sol → painel da casa → sensores IoT (geração e consumo)
-  → excedente detectado → registro on-chain (auditável)
+  → excedente detectado → registro auditável (on-chain na fase 2)
   → crédito de carbono (tCO₂e) → prefeitura e marketplace
   → energia excedente → banco de baterias → iluminação pública
 ```
 
 ## Entregas de hoje
-- POC/demo: IoT real → detecção de excedente → registro on-chain → painel da prefeitura com créditos (marketplace e baterias simulados).
+- POC/demo: IoT real → detecção de excedente → registro auditável → painel da prefeitura (prédios e frota de ônibus elétricos cobertos por energia limpa) com créditos. Blockchain, marketplace e baterias ficam para a fase 2.
 - Pitch de vendas: slides, animações, narração e vídeos do protótipo.
 
 ## Documentação
@@ -33,10 +33,12 @@ Sol → painel da casa → sensores IoT (geração e consumo)
 | [docs/pt-BR/01-brainstorm.md](docs/pt-BR/01-brainstorm.md) | Brainstorm completo por tema |
 | [docs/references/](docs/references/) | Fotos do quadro e material bruto |
 | [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md) | **Como trabalhamos no Git** (leitura obrigatória) |
+| [docs/pt-BR/engineering-standards.md](docs/pt-BR/engineering-standards.md) | **Padrões** de Git, versionamento, qualidade de código, infra e engenharia (leitura obrigatória) |
+| [docs/pt-BR/04-architecture.md](docs/pt-BR/04-architecture.md) | Arquitetura e fluxo on-chain |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de versões |
 
 ## Stack
-A definir (IoT com ESP32 + MQTT, backend, contratos Solidity em testnet, painel web). Ver `docs/pt-BR/` quando a arquitetura for decidida.
+**Rust + Solana**: ESP32 + PZEM-004T publicando via MQTT (Mosquitto), backend em Rust e programa on-chain em Rust/Anchor na Solana devnet. Detalhes em [docs/pt-BR/04-architecture.md](docs/pt-BR/04-architecture.md) e na [ADR-0001](docs/pt-BR/decisions/ADR-0001-rust-solana-on-chain.md).
 
 ## Equipe
 Henrique e mais duas pessoas (adicionar nomes e GitHub).

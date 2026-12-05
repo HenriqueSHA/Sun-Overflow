@@ -62,15 +62,33 @@ footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padd
   <header style="display:flex;flex-direction:column;gap:14px">
     <p class="eyebrow">Hackathon FACS · Unifacs · Smart City</p>
     <h1>Sun Overflow</h1>
-    <p class="lede">A energia solar que <strong>sobra nos telhados</strong> da cidade é medida por IoT, registrada em blockchain e transformada em <strong>créditos de carbono rastreáveis</strong>, que a prefeitura usa para provar que a cidade gera energia limpa. O excedente físico ainda abastece bancos de baterias da rede pública.</p>
+    <p class="lede">A prefeitura adota uma política de <strong>carbono zero</strong>: ônibus elétricos, escolas, órgãos públicos e postos de saúde passam a usar energia de usinas solares em <strong>comunidades</strong>. A geração é medida por IoT, registrada de forma auditável, e o excedente vira <strong>créditos de carbono rastreáveis</strong> para a prefeitura.</p>
   </header>
+
+  <section>
+    <h2>A proposta para a prefeitura</h2>
+    <div class="grid">
+      <div class="card"><span class="tag">quem consome</span><h3>Energia da prefeitura</h3><div class="chips"><span class="chip">frota de ônibus elétricos</span><span class="chip">escolas</span><span class="chip">órgãos públicos</span><span class="chip">postos de saúde</span></div></div>
+      <div class="card"><span class="tag">de onde vem</span><h3>Geração em comunidades</h3><p>A prefeitura contrata energia de sistemas fotovoltaicos instalados em comunidades, como já acontece em comunidades do Rio de Janeiro. A comunidade ganha renda e energia.</p></div>
+      <div class="card"><span class="tag">o que gera</span><h3>Créditos de carbono</h3><p>O excedente medido e comprovado gera créditos de carbono para a prefeitura, que prova que toda a energia que consome é de carbono zero.</p></div>
+    </div>
+    <p class="note">Pergunta em pesquisa: os ônibus elétricos de Salvador podem ser recarregados com geração limpa contratada pela própria prefeitura?</p>
+  </section>
+
+  <section>
+    <h2>Roadmap</h2>
+    <div class="grid">
+      <div class="card"><span class="tag">fase 1 · demo de hoje</span><h3>Medir e comprovar</h3><ul><li>Monitoramento IoT da geração e do excedente</li><li>Registro on-chain das medições: Merkle root de cada lote gravado em testnet, com prova verificável de cada leitura</li><li>Painel da prefeitura: consumo dos prédios e da frota coberto por energia limpa e créditos de carbono (simulados na demo)</li></ul></div>
+      <div class="card"><span class="tag">fase 2</span><h3>Tokenizar e negociar</h3><ul><li>Tokens de crédito de carbono em blockchain</li><li>Contratos inteligentes para emitir, negociar e aposentar créditos</li><li>Marketplace e bancos de baterias</li></ul></div>
+    </div>
+  </section>
 
   <section>
     <h2>Pilares</h2>
     <div class="grid">
       <div class="card"><span class="tag">foco principal</span><h3>Energia e eficiência</h3><p>O excedente deixa de ser invisível e desperdiçado: é armazenado e usado na iluminação pública. O sistema também detecta painel rendendo abaixo do esperado, orienta o uso no pico solar e alivia a rede no horário de pico com as baterias.</p></div>
       <div class="card"><span class="tag">consequência</span><h3>Sustentabilidade</h3><p>Incentiva mais telhados solares e transforma energia limpa em créditos de carbono e certificados de energia renovável.</p></div>
-      <div class="card"><span class="tag">diferencial</span><h3>Confiança nos dados</h3><p>Medição na fonte, registro on-chain e rastreabilidade tornam a prova de energia limpa auditável pela prefeitura e por qualquer cidadão.</p></div>
+      <div class="card"><span class="tag">diferencial</span><h3>Confiança nos dados</h3><p>Medição na fonte, registro em blockchain (Merkle root por lote) e rastreabilidade tornam a prova de energia limpa auditável pela prefeitura e por qualquer cidadão.</p></div>
     </div>
     <p class="note">Dados gerados: geração e consumo das casas participantes (com painel e kit IoT), em tempo real. É um mapa da geração distribuída da cidade, que cresce com a adesão; não é o consumo da cidade inteira.</p>
   </section>
@@ -89,10 +107,10 @@ footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padd
     <div class="flow">
       <div class="step"><span class="n">1 · medir</span><b>IoT na casa</b><span>Sensores medem geração e consumo em tempo real</span></div>
       <div class="step"><span class="n">2 · detectar</span><b>Excedente</b><span>Sistema identifica quando a geração passa o consumo</span></div>
-      <div class="step"><span class="n">3 · registrar</span><b>On-chain</b><span>Lotes assinados e gravados na blockchain, auditáveis</span></div>
-      <div class="step"><span class="n">4 · converter</span><b>Crédito de carbono</b><span>kWh limpo × fator de emissão = tCO₂e evitado</span></div>
-      <div class="step"><span class="n">5 · usar</span><b>Prefeitura e mercado</b><span>Comprovação, compensação e comércio de créditos</span></div>
-      <div class="step"><span class="n">6 · armazenar</span><b>Banco de baterias</b><span>Excedente alimenta a rede pública, como a iluminação</span></div>
+      <div class="step"><span class="n">3 · registrar</span><b>Registro on-chain</b><span>Lotes de leituras viram uma Merkle tree; o root vai para a blockchain e qualquer leitura pode ser provada</span></div>
+      <div class="step"><span class="n">4a · validar (em paralelo)</span><b>Crédito de carbono</b><span>kWh limpo do lote × fator de emissão = tCO₂e evitado</span></div>
+      <div class="step"><span class="n">4b · redirecionar (em paralelo)</span><b>Banco de baterias do governo</b><span>Excedente abastece serviços públicos: iluminação, semáforos, prédios</span></div>
+      <div class="step"><span class="n">5 · comercializar</span><b>Energia e créditos</b><span>Com os créditos validados, energia e créditos de carbono são vendidos</span></div>
     </div>
   </section>
 
@@ -109,12 +127,12 @@ footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padd
   <section>
     <h2>Tecnologias</h2>
     <div class="grid">
-      <div class="card"><h3>Dispositivo IoT</h3><div class="chips"><span class="chip">ESP32</span><span class="chip">sensor de corrente (SCT-013 / PZEM-004T)</span><span class="chip">MQTT</span><span class="chip">assinatura por dispositivo</span></div></div>
-      <div class="card"><h3>Backend e dados</h3><div class="chips"><span class="chip">Node.js ou Python</span><span class="chip">PostgreSQL + TimescaleDB</span><span class="chip">broker MQTT</span><span class="chip">API de clima (antifraude)</span></div></div>
-      <div class="card"><h3>Blockchain</h3><div class="chips"><span class="chip">Solidity</span><span class="chip">ERC-1155 (créditos)</span><span class="chip">Merkle root por lote</span><span class="chip">Polygon Amoy (testnet)</span></div></div>
+      <div class="card"><h3>Dispositivo IoT</h3><div class="chips"><span class="chip">ESP32</span><span class="chip">medidor PZEM-004T</span><span class="chip">MQTT (Mosquitto)</span><span class="chip">assinatura Ed25519 no dispositivo (evolução)</span></div></div>
+      <div class="card"><h3>Backend e dados</h3><div class="chips"><span class="chip">Rust (rumqttc, rs_merkle, anchor-client)</span><span class="chip">SQLite na demo</span><span class="chip">PostgreSQL + TimescaleDB em escala</span><span class="chip">API de clima (antifraude)</span></div></div>
+      <div class="card"><h3>Blockchain: Solana</h3><div class="chips"><span class="chip">Rust + Anchor</span><span class="chip">programa energy_registry (demo)</span><span class="chip">Merkle root por lote (demo)</span><span class="chip">Solana devnet</span><span class="chip">SPL Token-2022 para créditos (fase 2)</span></div></div>
       <div class="card"><h3>Interface</h3><div class="chips"><span class="chip">Next.js / React</span><span class="chip">mapa da cidade (Leaflet)</span><span class="chip">gráficos em tempo real</span><span class="chip">explorer da transação</span></div></div>
     </div>
-    <p class="note">Stack sugerida, ainda a confirmar com o hardware e as linguagens que a equipe domina.</p>
+    <p class="note">Stack definida pela equipe: Rust e Solana no programa (smart contract) e em toda a parte on-chain. Detalhes em docs/pt-BR/04-architecture.md.</p>
   </section>
 
   <section>

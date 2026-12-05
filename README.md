@@ -17,13 +17,13 @@ Surplus solar energy from rooftops is measured by IoT sensors, recorded on a blo
 ## How it works
 ```
 Sun → home panel → IoT sensors (generation and consumption)
-  → surplus detected → on-chain record (auditable)
+  → surplus detected → auditable record (on-chain in phase 2)
   → carbon credit (tCO₂e) → city government and marketplace
   → surplus energy → battery bank → street lighting
 ```
 
 ## Today's deliverables
-- POC/demo: real IoT → surplus detection → on-chain record → city dashboard with credits (marketplace and batteries simulated).
+- POC/demo: real IoT → surplus detection → auditable record → city dashboard (buildings and electric bus fleet covered by clean energy) with credits. Blockchain, marketplace and batteries come in phase 2.
 - Sales pitch: slides, animations, narration and prototype videos.
 
 ## Documentation
@@ -32,7 +32,9 @@ Sun → home panel → IoT sensors (generation and consumption)
 | `docs/pt-BR/` and `docs/en/` | Vision, brainstorm, plan, architecture (same file names in both) |
 | [docs/references/](docs/references/) | Whiteboard photos and raw material |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | **Git workflow** (required reading) |
+| [docs/en/engineering-standards.md](docs/en/engineering-standards.md) | **Standards** for Git, versioning, code quality, infrastructure and engineering (required reading) |
+| [docs/en/04-architecture.md](docs/en/04-architecture.md) | Architecture and on-chain flow |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 
 ## Stack
-To be decided (ESP32 + MQTT IoT, backend, Solidity contracts on a testnet, web dashboard).
+**Rust + Solana**: ESP32 + PZEM-004T publishing over MQTT (Mosquitto), Rust backend and a Rust/Anchor on-chain program on Solana devnet. See [docs/en/04-architecture.md](docs/en/04-architecture.md) and [ADR-0001](docs/en/decisions/ADR-0001-rust-solana-on-chain.md).
