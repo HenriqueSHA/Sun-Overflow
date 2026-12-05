@@ -35,4 +35,4 @@ Sun → home panel → IoT sensors (generation and consumption)
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 
 ## Stack
-To be decided (ESP32 + MQTT IoT, backend, Solidity contracts on a testnet, web dashboard).
+**Rust + Solana**: ESP32 + PZEM-004T publishing over MQTT (Mosquitto), Rust backend and a Rust/Anchor on-chain program on Solana devnet. See [docs/en/04-architecture.md](docs/en/04-architecture.md) and [ADR-0001](docs/en/decisions/ADR-0001-rust-solana-on-chain.md).

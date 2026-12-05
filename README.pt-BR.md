@@ -36,7 +36,7 @@ Sol → painel da casa → sensores IoT (geração e consumo)
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de versões |
 
 ## Stack
-A definir (IoT com ESP32 + MQTT, backend, contratos Solidity em testnet, painel web). Ver `docs/pt-BR/` quando a arquitetura for decidida.
+**Rust + Solana**: ESP32 + PZEM-004T publicando via MQTT (Mosquitto), backend em Rust e programa on-chain em Rust/Anchor na Solana devnet. Detalhes em [docs/pt-BR/04-architecture.md](docs/pt-BR/04-architecture.md) e na [ADR-0001](docs/pt-BR/decisions/ADR-0001-rust-solana-on-chain.md).
 
 ## Equipe
 Henrique e mais duas pessoas (adicionar nomes e GitHub).
