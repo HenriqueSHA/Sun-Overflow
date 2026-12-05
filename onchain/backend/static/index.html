@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sun Overflow · Painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121815; --surface:#1a221e; --surface-2:#202a25; --fg:#e7ede9; --muted:#9aa8a1; --line:#2c3732;
+  --sun:#f2b33d; --sun-soft:rgba(242,179,61,.14); --leaf:#3fbf7f; --leaf-soft:rgba(63,191,127,.14);
+  --warn:#e8735a; --warn-soft:rgba(232,115,90,.14);
+  --display:"Sora",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body);min-height:100vh}
+a{color:var(--sun)}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 28px 40px}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{width:40px;height:40px;border-radius:12px;background:radial-gradient(circle at 50% 45%,var(--sun) 0 34%,transparent 35%),var(--sun-soft);border:1px solid rgba(242,179,61,.35)}
+.brand h1{font:700 22px var(--display);letter-spacing:-.01em}
+.brand p{color:var(--muted);font-size:13px}
+.chip{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.on .dot{background:var(--leaf);box-shadow:0 0 0 4px var(--leaf-soft)}
+.off .dot{background:var(--warn);box-shadow:0 0 0 4px var(--warn-soft)}
+.chip b{font-weight:600}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 10px;margin-bottom:18px;position:relative}
+.stage{position:relative;text-align:center;padding:0 8px}
+.stage:not(:last-child)::after{content:"";position:absolute;top:24px;left:calc(50% + 30px);right:calc(-50% + 30px);height:2px;background:var(--line)}
+.icon{width:48px;height:48px;margin:0 auto 8px;border-radius:14px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);font-size:22px;position:relative;z-index:1;transition:all .25s}
+.stage.flash .icon{border-color:var(--sun);background:var(--sun-soft);box-shadow:0 0 0 6px var(--sun-soft)}
+.stage.flash-chain .icon{border-color:var(--leaf);background:var(--leaf-soft);box-shadow:0 0 0 8px var(--leaf-soft)}
+.stage h3{font:600 13px var(--display)}
+.stage .v{font:500 12px var(--mono);color:var(--muted);margin-top:2px;min-height:1.2em}
+.pulse{position:absolute;top:20px;width:10px;height:10px;border-radius:50%;background:var(--sun);box-shadow:0 0 12px var(--sun);z-index:2;pointer-events:none}
+.pulse.chain{background:var(--leaf);box-shadow:0 0 14px var(--leaf);width:14px;height:14px;top:18px}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:14px;margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.card h2{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.big{font:700 40px/1.05 var(--display);letter-spacing:-.02em}
+.big small{font:500 16px var(--body);color:var(--muted);margin-left:4px}
+.sub{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font:500 13px var(--mono);color:var(--muted)}
+.sub b{color:var(--fg);font-weight:500}
+.tag{font:600 10px var(--body);letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:6px;background:var(--sun-soft);color:var(--sun)}
+.tag.ok{background:var(--leaf-soft);color:var(--leaf)}
+
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+canvas{width:100%;height:240px;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.new td{animation:rowin 1.6s ease}
+@keyframes rowin{from{background:var(--leaf-soft)}to{background:transparent}}
+button{font:600 12px var(--body);color:var(--bg);background:var(--sun);border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+
+/* verify drawer */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:9}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:10;transform:translateX(100%);transition:transform .3s;overflow:auto;padding:24px}
+.open .backdrop{display:block}.open .drawer{transform:none}
+.drawer h2{font:700 20px var(--display);margin-bottom:4px}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;opacity:.25;transition:opacity .4s,border-color .4s}
+.step.done{opacity:1}
+.step.good{border-color:var(--leaf)}
+.step.bad{border-color:var(--warn)}
+.step h4{font:600 13px var(--display);margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.step .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font:600 11px var(--mono)}
+.hash{font:12px/1.5 var(--mono);word-break:break-all;color:var(--muted)}
+.hash b{color:var(--fg);font-weight:500}
+.verdict{margin-top:16px;padding:16px;border-radius:12px;font:700 18px var(--display);display:none}
+.verdict.good{display:block;background:var(--leaf-soft);color:var(--leaf)}
+.verdict.bad{display:block;background:var(--warn-soft);color:var(--warn)}
+footer{margin-top:18px;color:var(--muted);font-size:12px;display:flex;gap:18px;flex-wrap:wrap}
+@media (max-width:1000px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.pipe{grid-template-columns:repeat(5,minmax(90px,1fr));overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo"></div><div><h1>Sun Overflow</h1><p>Energia limpa medida, registrada on-chain e auditável</p></div></div>
+    <div class="chip" id="chipMeter"><span class="dot"></span><span>Medidor <b id="meterName">—</b></span></div>
+    <div class="chip on" id="chipChain"><span class="dot"></span><span>Solana <b id="cluster">—</b></span></div>
+    <div class="chip"><span>Próximo lote em <b class="mono" id="countdown">—</b></span></div>
+  </header>
+
+  <section class="pipe" id="pipe">
+    <div class="stage" id="s0"><div class="icon">⚡</div><h3>Medidor IoT</h3><div class="v" id="v0">ESP32 + PZEM-004T</div></div>
+    <div class="stage" id="s1"><div class="icon">📡</div><h3>Broker MQTT</h3><div class="v" id="v1">pzem/dados</div></div>
+    <div class="stage" id="s2"><div class="icon">🔐</div><h3>Backend · SHA-256</h3><div class="v" id="v2">—</div></div>
+    <div class="stage" id="s3"><div class="icon">🌳</div><h3>Lote Merkle</h3><div class="v" id="v3">—</div></div>
+    <div class="stage" id="s4"><div class="icon">⛓️</div><h3>Registro on-chain</h3><div class="v" id="v4">—</div></div>
+  </section>
+
+  <section class="kpis">
+    <div class="card">
+      <h2>Potência agora <span class="tag ok" id="liveTag">ao vivo</span></h2>
+      <div class="big" id="power">—<small>W</small></div>
+      <div class="sub"><span>V <b id="volt">—</b></span><span>A <b id="amp">—</b></span><span>FP <b id="pf">—</b></span><span>Hz <b id="hz">—</b></span></div>
+    </div>
+    <div class="card">
+      <h2>Energia comprovada</h2>
+      <div class="big" id="energy">—<small>Wh</small></div>
+      <div class="sub"><span>em <b id="batches">—</b> lotes on-chain</span></div>
+    </div>
+    <div class="card">
+      <h2>CO₂ evitado <span class="tag" id="efTag" title="">fator provisório</span></h2>
+      <div class="big" id="co2">—<small>g</small></div>
+      <div class="sub"><span>fator <b id="ef">—</b> tCO₂/MWh</span></div>
+    </div>
+    <div class="card">
+      <h2>Leituras auditáveis</h2>
+      <div class="big" id="readings">—</div>
+      <div class="sub"><span><b id="pending">—</b> aguardando o próximo lote</span></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Potência · últimos 5 minutos <span class="muted mono" id="chartInfo"></span></h2>
+      <canvas id="chart"></canvas>
+    </div>
+    <div class="card">
+      <h2>Lotes gravados on-chain <span class="muted">clique em verificar</span></h2>
+      <table><thead><tr><th>#</th><th>Período</th><th>Leituras</th><th>Wh</th><th>Merkle root</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
+    </div>
+  </section>
+
+  <footer>
+    <span>Programa <span class="mono" id="program">—</span></span>
+    <span>Cada leitura vira um hash SHA-256; cada minuto, uma Merkle tree; só o root vai para a Solana.</span>
+  </footer>
+</div>
+
+<div id="verify">
+  <div class="backdrop" onclick="closeVerify()"></div>
+  <aside class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
+      <div><h2>Auditoria de uma leitura</h2><p class="muted" id="vSub">—</p></div>
+      <button class="ghost" onclick="closeVerify()">Fechar</button>
+    </div>
+    <div class="step" id="st1"><h4><span class="n">1</span>Leitura bruta recebida do medidor</h4><div class="hash" id="raw"></div></div>
+    <div class="step" id="st2"><h4><span class="n">2</span>Hash SHA-256 da leitura (folha da árvore)</h4><div class="hash" id="leaf"></div></div>
+    <div class="step" id="st3"><h4><span class="n">3</span>Caminho na Merkle tree</h4><div class="hash" id="path"></div></div>
+    <div class="step" id="st4"><h4><span class="n">4</span>Root lido da conta do lote na Solana</h4><div class="hash" id="roots"></div></div>
+    <div class="verdict" id="verdict"></div>
+    <div style="margin-top:14px;display:flex;gap:10px"><button onclick="verifyAnother()">Verificar outra leitura</button><button class="ghost" onclick="tamper()">Simular adulteração (+50% W)</button><a id="txLink" target="_blank" rel="noopener" class="muted" style="align-self:center;font-size:13px">ver transação no explorer</a></div>
+  </aside>
+</div>
+
+<script>
+const API = "/api";
+const $ = id => document.getElementById(id);
+const fmt = (n, d = 1) => n == null ? "—" : Number(n).toLocaleString("pt-BR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const hhmmss = ts => new Date(ts * 1000).toLocaleTimeString("pt-BR");
+const short = (h, n = 8) => h ? h.slice(0, n) + "…" + h.slice(-4) : "—";
+const get = p => fetch(API + p).then(r => r.ok ? r.json() : Promise.reject(r.status));
+
+let device = null, lastReadingId = 0, lastBatchId = null, summary = null, readings = [], batchesCache = [], currentBatch = null;
+
+function flash(ids, cls = "flash") {
+  ids.forEach(i => { const el = $("s" + i); el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 700); });
+}
+function travel(from, to, chain = false) {
+  const pipe = $("pipe"), a = $("s" + from).querySelector(".icon"), b = $("s" + to).querySelector(".icon");
+  const pr = pipe.getBoundingClientRect(), ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
+  const p = document.createElement("div"); p.className = "pulse" + (chain ? " chain" : "");
+  pipe.appendChild(p);
+  const x0 = ar.left + ar.width / 2 - pr.left - 5, x1 = br.left + br.width / 2 - pr.left - 5;
+  p.animate([{left: x0 + "px"}, {left: x1 + "px"}], {duration: chain ? 1100 : 900, easing: "ease-in-out"}).onfinish = () => p.remove();
+}
+
+async function pickDevice() {
+  const ds = await get("/devices");
+  const real = ds.find(d => d.online && !d.device_id.includes("sim")) || ds.find(d => d.online) || ds.find(d => d.device_id === "esp32-pzem004t-01") || ds[0];
+  if (!real) return null;
+  const chip = $("chipMeter"); chip.className = "chip " + (real.online ? "on" : "off");
+  $("meterName").textContent = real.device_id + (real.online ? "" : " · sem sinal");
+  $("liveTag").textContent = real.online ? "ao vivo" : "sem sinal";
+  $("liveTag").className = "tag " + (real.online ? "ok" : "");
+  return real.device_id;
+}
+
+async function tickReadings() {
+  device = await pickDevice();
+  if (!device) return;
+  readings = await get(`/readings?device=${encodeURIComponent(device)}&limit=150`);
+  const telem = readings.filter(r => r.power_w != null);
+  const last = telem[0];
+  if (last) {
+    $("power").innerHTML = fmt(last.power_w) + "<small>W</small>";
+    $("volt").textContent = fmt(last.voltage_v); $("amp").textContent = fmt(last.current_a, 3);
+    $("pf").textContent = fmt(last.pf, 2); $("hz").textContent = fmt(last.frequency_hz);
+    $("v0").textContent = hhmmss(last.ts);
+    $("v2").textContent = short(last.leaf_hash, 10);
+  }
+  if (readings[0] && readings[0].id !== lastReadingId) {
+    if (lastReadingId) { flash([0]); travel(0, 1); setTimeout(() => { flash([1]); travel(1, 2); }, 450); setTimeout(() => flash([2, 3]), 900); }
+    lastReadingId = readings[0].id;
+  }
+  drawChart(telem.slice().reverse());
+}
+
+async function tickSummary() {
+  summary = await get("/summary");
+  $("cluster").textContent = summary.cluster === "localnet" ? "nó local" : summary.cluster;
+  $("program").textContent = summary.program_id;
+  $("energy").innerHTML = fmt(summary.energy_mwh / 1000, 1) + "<small>Wh</small>";
+  $("batches").textContent = summary.anchored_batches;
+  $("co2").innerHTML = fmt(summary.avoided_kgco2e * 1000, 2) + "<small>g</small>";
+  const ef = summary.latest_emission_factor;
+  $("ef").textContent = ef ? fmt(ef.combined, 4) : "—";
+  const prov = !ef || ef.status !== "official";
+  $("efTag").textContent = prov ? "fator provisório" : "fator MCTI " + ef.month;
+  $("efTag").className = "tag" + (prov ? "" : " ok");
+  $("efTag").title = ef ? ef.source : "";
+  $("readings").textContent = summary.anchored_readings.toLocaleString("pt-BR");
+  $("pending").textContent = summary.pending_readings;
+  $("v3").textContent = summary.pending_readings + " leituras na fila";
+}
+
+async function tickBatches() {
+  const bs = await get(`/batches?limit=8${device ? "&device=" + encodeURIComponent(device) : ""}`);
+  batchesCache = bs;
+  const top = bs[0];
+  const isNew = top && lastBatchId !== null && top.id !== lastBatchId;
+  if (isNew) { flash([3]); travel(3, 4, true); setTimeout(() => flash([4], "flash-chain"), 1100); }
+  const changed = !top || top.id !== lastBatchId || $("tbody").children.length !== bs.length;
+  if (top) {
+    lastBatchId = top.id;
+    $("v4").textContent = "lote #" + top.chain_index + " · " + hhmmss(top.anchored_at);
+  }
+  if (!changed) return; // keep the rows (and their buttons) stable between batches
+  $("tbody").innerHTML = "";
+  bs.forEach((b, i) => {
+    const tr = document.createElement("tr");
+    if (i === 0 && isNew) tr.className = "new";
+    tr.innerHTML = `<td class="mono">#${b.chain_index}</td><td>${hhmmss(b.start_ts)}–${hhmmss(b.end_ts)}</td>
+      <td class="mono">${b.reading_count}</td><td class="mono">${fmt(b.energy_mwh / 1000, 2)}</td>
+      <td class="mono muted" title="${b.merkle_root}">${short(b.merkle_root)}</td><td></td>`;
+    const btn = document.createElement("button"); btn.textContent = "Verificar";
+    btn.onclick = () => openVerify(b);
+    tr.lastElementChild.appendChild(btn);
+    $("tbody").appendChild(tr);
+  });
+}
+
+function tickCountdown() {
+  if (!summary || lastBatchId === null) return;
+  const top = batchesCache[0]; if (!top) return;
+  const left = Math.max(0, summary.batch_secs - (Date.now() / 1000 - top.anchored_at));
+  $("countdown").textContent = Math.ceil(left) + " s";
+}
+
+function drawChart(rows) {
+  const c = $("chart"), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  const now = Date.now() / 1000, span = 300, pad = {l: 44, r: 10, t: 10, b: 22};
+  const pts = rows.filter(r => r.ts >= now - span);
+  $("chartInfo").textContent = pts.length + " leituras";
+  if (!pts.length) return;
+  const max = Math.max(10, ...pts.map(r => r.power_w)) * 1.2;
+  const X = t => pad.l + (t - (now - span)) / span * (w - pad.l - pad.r);
+  const Y = v => h - pad.b - v / max * (h - pad.t - pad.b);
+  g.strokeStyle = "#2c3732"; g.fillStyle = "#9aa8a1"; g.font = "11px IBM Plex Mono, monospace"; g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const v = max / 4 * i, y = Y(v); g.beginPath(); g.moveTo(pad.l, y); g.lineTo(w - pad.r, y); g.stroke(); g.fillText(Math.round(v) + " W", 2, y + 4); }
+  // batch boundaries
+  g.setLineDash([3, 4]); g.strokeStyle = "rgba(63,191,127,.55)";
+  batchesCache.forEach(b => { if (b.end_ts >= now - span) { const x = X(b.end_ts); g.beginPath(); g.moveTo(x, pad.t); g.lineTo(x, h - pad.b); g.stroke(); } });
+  g.setLineDash([]);
+  const grad = g.createLinearGradient(0, pad.t, 0, h - pad.b);
+  grad.addColorStop(0, "rgba(242,179,61,.35)"); grad.addColorStop(1, "rgba(242,179,61,0)");
+  g.beginPath(); pts.forEach((r, i) => i ? g.lineTo(X(r.ts), Y(r.power_w)) : g.moveTo(X(r.ts), Y(r.power_w)));
+  g.lineTo(X(pts[pts.length - 1].ts), h - pad.b); g.lineTo(X(pts[0].ts), h - pad.b); g.closePath(); g.fillStyle = grad; g.fill();
+  g.beginPath(); pts.forEach((r, i) => i ? g.lineTo(X(r.ts), Y(r.power_w)) : g.moveTo(X(r.ts), Y(r.power_w)));
+  g.strokeStyle = "#f2b33d"; g.lineWidth = 2; g.stroke();
+  g.fillStyle = "#9aa8a1"; g.fillText("−5 min", pad.l, h - 6); g.fillText("agora", w - pad.r - 36, h - 6);
+}
+
+/* ---------- verification ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function resetSteps() {
+  ["st1", "st2", "st3", "st4"].forEach(s => $(s).className = "step");
+  ["raw", "leaf", "path", "roots"].forEach(s => $(s).textContent = "");
+  $("verdict").className = "verdict"; $("verdict").textContent = "";
+}
+async function openVerify(batch) {
+  currentBatch = batch;
+  document.body.classList.add("open"); $("verify").classList.add("open");
+  $("txLink").href = batch.explorer_url;
+  await verifyAnother();
+}
+function closeVerify() { $("verify").classList.remove("open"); }
+async function verifyAnother() {
+  const b = currentBatch; if (!b) return;
+  resetSteps();
+  const detail = await get("/batches/" + b.id);
+  const rs = detail.readings;
+  const r = rs[Math.floor(Math.random() * rs.length)];
+  $("vSub").textContent = `Leitura #${r.id} de ${rs.length} no lote #${b.chain_index} (${hhmmss(b.start_ts)}–${hhmmss(b.end_ts)})`;
+  const v = await get(`/readings/${r.id}/verify`);
+  $("raw").textContent = v.reading.raw; $("st1").classList.add("done"); await sleep(600);
+  $("leaf").innerHTML = "<b>" + v.leaf_hash + "</b>"; $("st2").classList.add("done"); await sleep(600);
+  $("path").innerHTML = `posição ${v.leaf_index + 1} de ${v.total_leaves} · ${v.proof_hashes.length} hashes irmãos<br>` +
+    v.proof_hashes.map((h, i) => `${i + 1}. ${h}`).join("<br>");
+  $("st3").classList.add("done"); await sleep(700);
+  lastProof = v;
+  await showRoots(v.reading.raw, false);
+}
+
+/* The browser recomputes everything itself: sha256(raw) -> leaf -> Merkle path -> root,
+   following rs_merkle (pairs hashed left||right, an odd last node is promoted). */
+let lastProof = null;
+const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, "0")).join("");
+const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+const sha = async bytes => new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+async function rootFrom(leaf, idx, total, proof) {
+  let cur = leaf, n = total, k = 0;
+  while (n > 1) {
+    if (idx % 2 === 1) cur = await sha(new Uint8Array([...unhex(proof[k++]), ...cur]));
+    else if (idx + 1 < n) cur = await sha(new Uint8Array([...cur, ...unhex(proof[k++])]));
+    idx = Math.floor(idx / 2); n = Math.ceil(n / 2);
+  }
+  return hex(cur);
+}
+async function showRoots(raw, tampered) {
+  const v = lastProof;
+  const leaf = await sha(new TextEncoder().encode(raw));
+  const root = await rootFrom(leaf, v.leaf_index, v.total_leaves, v.proof_hashes);
+  const ok = !!v.onchain_root && root === v.onchain_root;
+  if (tampered) {
+    $("raw").innerHTML = raw.replace(/("power_w":)([0-9.]+)/, '$1<b style="color:var(--warn)">$2</b>');
+    $("leaf").innerHTML = `<b style="color:var(--warn)">${hex(leaf)}</b><br>original: ${v.leaf_hash}`;
+    $("st2").classList.add("bad");
+  }
+  $("roots").innerHTML = v.onchain_root
+    ? `root recalculado neste navegador: <b style="color:var(${ok ? "--leaf" : "--warn"})">${root}</b><br>root gravado na conta ${short(currentBatch.batch_pda, 10)}: <b>${v.onchain_root}</b>`
+    : `não foi possível ler a conta on-chain: ${v.onchain_error || "erro"}`;
+  $("st4").classList.remove("good", "bad");
+  $("st4").classList.add("done", ok ? "good" : "bad"); await sleep(400);
+  $("verdict").className = "verdict " + (ok ? "good" : "bad");
+  $("verdict").textContent = ok
+    ? "✓ Leitura comprovada: ela faz parte do lote gravado na Solana e não foi alterada."
+    : tampered
+      ? "✗ Adulteração detectada: alterar a potência muda o hash da leitura, e o root não confere com o que está na Solana."
+      : "✗ A prova não confere com o root on-chain.";
+}
+async function tamper() {
+  if (!lastProof) return;
+  const raw = lastProof.reading.raw.replace(/("power_w":)([0-9.]+)/, (m, k, w) => k + (parseFloat(w) * 1.5).toFixed(1));
+  await showRoots(raw, true);
+}
+
+/* ---------- loop ---------- */
+async function safe(fn) { try { await fn(); } catch (e) { console.warn(e); } }
+async function loop() { await safe(tickReadings); await safe(tickSummary); await safe(tickBatches); }
+loop(); setInterval(loop, 2000); setInterval(tickCountdown, 500);
+window.addEventListener("resize", () => drawChart(readings.filter(r => r.power_w != null).slice().reverse()));
+</script>
+</body>
+</html>

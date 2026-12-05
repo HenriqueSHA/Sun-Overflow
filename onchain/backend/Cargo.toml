@@ -1,0 +1,36 @@
+[package]
+name = "sun-backend"
+version = "0.1.0"
+description = "MQTT ingestor, Merkle batcher, Solana anchoring and REST API for Sun Overflow"
+edition = "2021"
+rust-version = "1.89.0"
+default-run = "sun-backend"
+
+[[bin]]
+name = "sun-backend"
+path = "src/main.rs"
+
+[[bin]]
+name = "simulator"
+path = "src/bin/simulator.rs"
+
+[[bin]]
+name = "mqtt-tap"
+path = "src/bin/mqtt_tap.rs"
+
+[dependencies]
+anchor-client = "0.32.1"
+energy_registry = { path = "../programs/energy_registry" }
+anyhow = "1"
+axum = "0.8"
+chrono = "0.4"
+clap = { version = "4", features = ["derive", "env"] }
+hex = "0.4"
+rand = "0.8"
+rs_merkle = "1.4"
+rumqttc = { version = "0.24", default-features = false }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "net"] }
+tower-http = { version = "0.6", features = ["cors", "fs"] }

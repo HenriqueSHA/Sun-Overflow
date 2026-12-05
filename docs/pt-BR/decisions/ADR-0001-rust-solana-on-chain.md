@@ -21,3 +21,7 @@ Opção 2, por escolha da equipe: o programa (smart contract) e toda a parte on-
 - Assinatura Ed25519 no ESP32 fica natural no futuro (mesmo algoritmo das chaves Solana).
 - Fase 2: créditos como SPL Token-2022 (mint por lote, burn na aposentadoria) em vez de ERC-1155.
 - Curva de aprendizado maior que Solidity; o ambiente (Rust, Solana CLI, Anchor) precisa estar instalado nas máquinas da equipe.
+
+## Atualização (05/12/2026)
+
+A demo roda num **nó Solana local** (`solana-test-validator`), não na devnet. O faucet da devnet bloqueou o airdrop por limite de IP e o deploy do programa (261 KB) precisa de ~4 SOL. O programa, as contas e as transações são os mesmos; o backend e o `registry-admin` aceitam `-u devnet` / `CLUSTER=devnet` se a equipe conseguir SOL depois.

@@ -1,0 +1,7 @@
+# Fatores de emissão do SIN (MCTI) para o cálculo de CO2 evitado, em tCO2/MWh.
+# Margem combinada = 0,75 x margem de operação (om, mensal) + 0,25 x margem de construção (bm, anual).
+# Fonte oficial: gov.br/mcti -> Fatores de emissão de CO2 para a energia elétrica no SIN.
+# status: official (valor conferido na planilha do MCTI) | placeholder (provisório, NÃO usar no pitch).
+# Ao trocar os valores, reinicie o backend: lotes provisórios são recalculados, lotes oficiais ficam como estão.
+month,om_tco2_mwh,bm_tco2_mwh,status,source
+2026-12,0.04,0.04,placeholder,PLACEHOLDER: valor antigo do código (0.04); substituir pela planilha do MCTI
