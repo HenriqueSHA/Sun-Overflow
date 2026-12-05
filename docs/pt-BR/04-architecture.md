@@ -249,8 +249,17 @@ Para reduzir os notebooks na apresentação, o broker roda no mesmo notebook do 
 - O backend, o simulador e o `mqtt-tap` usam `127.0.0.1:1883` por padrão. O `mqtt-tap` mostra o tráfego bruto do tópico, sem passar pelo backend.
 - Logs do broker: `docker logs -f sun-mosquitto` (mostra cada cliente que conecta, inclusive a ESP).
 
+### Painel (`onchain/backend/static/index.html`, 05/12/2026)
+
+Página única em HTML + JavaScript puro, servida pelo próprio backend em **http://localhost:8787/** (sem build, sem dependências; só as fontes vêm do Google Fonts e têm alternativa local). Atualiza a cada 2 s pela API.
+
+- **Fluxo animado**: Medidor IoT → Broker MQTT → Backend (SHA-256) → Lote Merkle → Registro on-chain. Um pulso amarelo percorre o fluxo a cada leitura e um verde a cada lote gravado.
+- **Indicadores**: potência ao vivo (V, A, FP, Hz), energia comprovada on-chain (Wh), CO₂ evitado (g, com aviso de fator provisório enquanto não houver o valor do MCTI) e leituras auditáveis.
+- **Gráfico** dos últimos 5 minutos de potência, com linhas verdes nas divisas dos lotes; contagem regressiva até o próximo lote; status do medidor (online quando publicou nos últimos 15 s).
+- **Auditoria**: em cada lote, "Verificar" sorteia uma leitura e mostra o JSON bruto, o hash, o caminho na Merkle tree e o root gravado na conta do lote na Solana. **O navegador recalcula sozinho** o SHA-256 e o root (Web Crypto, mesmo algoritmo do `rs_merkle`) e compara com o root on-chain. "Simular adulteração" aumenta a potência da leitura em 50% e mostra a prova falhando.
+
 ## Em aberto
-1. Painel: tecnologia do front (web em TypeScript ou Rust/WASM).
+1. ~~Painel~~ **Resolvido (05/12/2026)**: HTML + JavaScript puro servido pelo backend (ver "Painel").
 2. ~~Intervalo do lote na demo~~ **Resolvido (05/12/2026)**: 60 s por padrão (`BATCH_SECS`).
 3. ~~Resolução da energia~~ **Resolvido (05/12/2026)**: o programa guarda energia em **mWh** (`energy_mwh: u64`), então lotes curtos não zeram. O backend integra `power_w` no tempo e usa o contador `energy_kwh` do PZEM (passo de 1 Wh) como conferência.
 4. Carregar os fatores de margem de operação (mensais) e de construção (anual) de 2026 a partir das planilhas do MCTI.

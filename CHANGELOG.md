@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 - The demo runs on a local Solana node (`solana-test-validator`) instead of devnet.
 
 ### Added
+- City hall dashboard at `http://localhost:8787/`: animated data flow, live power, on-chain energy and CO₂, batch list, and in-browser Merkle proof verification with a tampering demo.
 - Local Mosquitto broker in Docker (`infra/mosquitto/`), and `mqtt-tap` to watch raw MQTT traffic.
 - Live readings and batches monitor (`onchain/scripts/watch-readings.py`).
 - Backend `sun-backend` (`onchain/backend`): MQTT ingestor for `pzem/dados`, SQLite storage of raw payloads and SHA-256 leaves, Merkle batches anchored with `anchor_batch`, and REST API with on-chain proof verification.

@@ -249,8 +249,17 @@ To cut the number of laptops at the presentation, the broker runs on the same la
 - The backend, the simulator and `mqtt-tap` default to `127.0.0.1:1883`. `mqtt-tap` prints the raw topic traffic, without going through the backend.
 - Broker logs: `docker logs -f sun-mosquitto` (shows every client that connects, including the ESP).
 
+### Dashboard (`onchain/backend/static/index.html`, 2026-12-05)
+
+A single HTML + plain JavaScript page served by the backend at **http://localhost:8787/** (no build, no dependencies; only the fonts come from Google Fonts, with local fallbacks). Refreshes every 2 s from the API.
+
+- **Animated flow**: IoT meter → MQTT broker → Backend (SHA-256) → Merkle batch → On-chain record. A yellow pulse runs through it on each reading and a green one on each anchored batch.
+- **Indicators**: live power (V, A, PF, Hz), energy proven on-chain (Wh), avoided CO₂ (g, flagged as provisional until the MCTI factor is loaded) and auditable readings.
+- **Chart** of the last 5 minutes of power, with green lines at batch boundaries; countdown to the next batch; meter status (online when it published in the last 15 s).
+- **Audit**: on each batch, "Verify" picks a random reading and shows the raw JSON, its hash, the Merkle path and the root stored in the batch account on Solana. **The browser recomputes** the SHA-256 and the root itself (Web Crypto, same algorithm as `rs_merkle`) and compares it with the on-chain root. "Simulate tampering" raises the reading's power by 50% and shows the proof failing.
+
 ## Open questions
-1. Dashboard: front-end technology (TypeScript web app or Rust/WASM).
+1. ~~Dashboard~~ **Resolved (2026-12-05)**: plain HTML + JavaScript served by the backend (see "Dashboard").
 2. ~~Batch interval for the demo~~ **Resolved (2026-12-05)**: 60 s by default (`BATCH_SECS`).
 3. ~~Energy resolution~~ **Resolved (2026-12-05)**: the program stores energy in **mWh** (`energy_mwh: u64`), so short batches don't round to zero. The backend integrates `power_w` over time and uses the PZEM `energy_kwh` counter (1 Wh steps) as a cross-check.
 4. Load the 2026 operating margin (monthly) and build margin (yearly) factors from the MCTI spreadsheets.
