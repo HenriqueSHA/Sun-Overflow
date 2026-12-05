@@ -7,6 +7,18 @@
 ## Em uma frase
 Usar melhor cada kWh limpo da cidade e provar isso com dados confiáveis: a energia solar que sobra nos telhados é medida por IoT, registrada em blockchain e transformada em créditos de carbono rastreáveis, que a prefeitura usa para provar que a cidade gera energia limpa; o excedente físico abastece bancos de baterias da rede pública.
 
+## Proposta de serviço: Prefeitura Carbono Zero
+A prefeitura implanta uma **política de carbono zero**: toda a energia que ela consome passa a ser de carbono zero.
+- **Quem consome**: frota de **ônibus elétricos**, escolas, órgãos públicos e postos de saúde.
+- **De onde vem a energia**: a prefeitura **contrata geração de sistemas fotovoltaicos instalados em comunidades**, como já acontece em comunidades do Rio de Janeiro (ex.: Revolusolar, na Babilônia e no Chapéu-Mangueira; conferir na pesquisa).
+- **O excedente** dessa geração comunitária, medido e comprovado, **gera créditos de carbono para a prefeitura**.
+- **Pergunta-chave**: os ônibus elétricos podem ser recarregados com geração limpa contratada pela própria prefeitura? (issue de pesquisa sobre a recarga em Salvador)
+- Efeito social: renda e energia para as comunidades que hospedam as usinas.
+
+## Roadmap
+- **Fase 1 (MVP / demo)**: monitoramento IoT da geração e do excedente, registro auditável e rastreável das medições, painel da prefeitura com o consumo dos prédios e da frota coberto por energia limpa e os créditos de carbono gerados.
+- **Fase 2**: tokens de crédito de carbono em blockchain e contratos inteligentes (emissão, comércio e aposentadoria dos créditos), marketplace e bancos de baterias.
+
 ## Pilares
 1. **Energia e eficiência (foco principal)**: o excedente deixa de ser invisível e desperdiçado; é armazenado e usado na iluminação pública. Eficiência também em detectar painel rendendo abaixo do esperado, orientar o uso no pico solar e aliviar a rede no horário de pico com as baterias.
 2. **Sustentabilidade (consequência)**: incentivo a mais telhados solares; energia limpa vira créditos de carbono e certificados de energia renovável (I-REC).
@@ -23,8 +35,8 @@ Geração e consumo das **casas participantes** (com painel e kit IoT), em tempo
 ## Solução (fluxo)
 1. **Medir**: sensores IoT medem geração e consumo em tempo real (o kit da equipe já existe).
 2. **Detectar**: o sistema identifica quando a geração passa o consumo e mede o excedente.
-3. **Registrar**: lotes de medições assinados e gravados on-chain (Merkle root por lote).
-4. **Converter**: kWh limpo × fator de emissão do SIN = tCO₂e evitado → crédito tokenizado.
+3. **Registrar**: lotes de medições assinados e guardados num registro auditável (fase 1); na fase 2, gravados on-chain (Merkle root por lote).
+4. **Converter**: kWh limpo × fator de emissão do SIN = tCO₂e evitado → crédito de carbono (tokenizado na fase 2).
 5. **Usar**: a prefeitura comprova e compensa emissões; créditos e energia podem ser comercializados.
 6. **Armazenar**: excedente vai para bancos de baterias que alimentam a rede pública (iluminação).
 
@@ -35,9 +47,10 @@ Geração e consumo das **casas participantes** (com painel e kit IoT), em tempo
 - População (beneficiada pela iluminação limpa e pelo portal de transparência).
 
 ## Objetivo de hoje
-POC/demo funcionando (IoT real → excedente → registro on-chain → painel da prefeitura com créditos; marketplace e baterias simulados) + pitch de vendas com slides, animações, narração e vídeos do protótipo.
+POC/demo funcionando (IoT real → excedente → registro auditável → painel da prefeitura com consumo coberto por energia limpa e créditos; blockchain, marketplace e baterias como fase 2) + pitch de vendas com slides, animações, narração e vídeos do protótipo.
 
 ## Fora do escopo (hoje)
+- Tokens em blockchain e contratos inteligentes (fase 2; na demo podem aparecer como visão de futuro).
 - Certificação oficial de créditos (I-REC ou padrão de carbono).
 - Venda P2P real de energia (depende de regulação da ANEEL).
 - Banco de baterias físico.

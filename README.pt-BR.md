@@ -17,13 +17,13 @@ A energia solar que sobra nos telhados é medida por IoT, registrada em blockcha
 ## Como funciona
 ```
 Sol → painel da casa → sensores IoT (geração e consumo)
-  → excedente detectado → registro on-chain (auditável)
+  → excedente detectado → registro auditável (on-chain na fase 2)
   → crédito de carbono (tCO₂e) → prefeitura e marketplace
   → energia excedente → banco de baterias → iluminação pública
 ```
 
 ## Entregas de hoje
-- POC/demo: IoT real → detecção de excedente → registro on-chain → painel da prefeitura com créditos (marketplace e baterias simulados).
+- POC/demo: IoT real → detecção de excedente → registro auditável → painel da prefeitura (prédios e frota de ônibus elétricos cobertos por energia limpa) com créditos. Blockchain, marketplace e baterias ficam para a fase 2.
 - Pitch de vendas: slides, animações, narração e vídeos do protótipo.
 
 ## Documentação
