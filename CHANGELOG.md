@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 ## [Unreleased]
 
 ### Added
+- Engineering standards (Git, versioning, code quality, infrastructure, engineering) in `docs/*/engineering-standards.md`.
 - Project name: Sun Overflow.
 - Project vision and brainstorm (`docs/pt-BR/`).
 - Idea one-pager (`docs/artifacts/ideia-one-pager.html`).
